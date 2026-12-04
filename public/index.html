@@ -210,6 +210,14 @@
     .page { display: none; padding: 14px 14px 28px; }
     .page.active { display: block; }
 
+    .inapp-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--gold-soft); border: 1px solid rgba(217, 119, 6, 0.38);
+      color: var(--gold-ink); border-radius: 12px;
+      padding: 9px 12px; font-size: 12px; font-weight: 700; margin-bottom: 10px; line-height: 1.45;
+    }
+    .inapp-banner.show { display: flex; }
+
     /* Custom Data Notice */
     .custom-data-banner {
       display: none; align-items: center; justify-content: space-between; gap: 10px;
@@ -792,6 +800,11 @@
 
   <!-- PAGE 1: 找課表 -->
   <main id="page-schedule" class="page active">
+    <div class="inapp-banner" id="inappBanner">
+      <span>偵測到 LINE／社群內建瀏覽器：建議改用 Safari 或 Chrome 開啟，個人排課、行事曆匯出與主畫面功能更完整。</span>
+      <button class="btn-sm" id="btnDismissInapp" style="flex-shrink:0;">知道了</button>
+    </div>
+
     <div class="custom-data-banner" id="customDataBanner">
       <span id="customDataText">已載入自訂課表</span>
       <button class="btn-sm danger" id="btnRestoreDefaultData">還原預設</button>
@@ -1523,14 +1536,14 @@ async function initData(skipCustom = false) {
   updateCustomDataBanner(false, 0);
 
   try {
-    const res = await fetch("./classes.json", { cache: "no-store" });
+    const res = await fetch("./classes.json");
     if (res.ok) {
       const data = sanitizeClassList(await res.json());
       if (data.length > 0) {
         ALL_CLASSES = data;
         let label = `全台真實課表 · 共 ${data.length.toLocaleString()} 堂`;
         try {
-          const metaRes = await fetch("./classes.meta.json", { cache: "no-store" });
+          const metaRes = await fetch("./classes.meta.json");
           if (metaRes.ok) {
             const meta = await metaRes.json();
             if (meta?.updated_at) {
@@ -2732,6 +2745,24 @@ document.getElementById("backupFileInput").addEventListener("change", (e) => {
   reader.readAsText(file);
   e.target.value = "";
 });
+
+// LINE / 社群內建瀏覽器提示
+(function checkInAppBrowser() {
+  try {
+    const ua = navigator.userAgent || "";
+    const isInApp = /\bLine\/|\bFBAN|\bFBAV|\bInstagram\b/i.test(ua);
+    const dismissed = sessionStorage.getItem("bluefrog_inapp_dismissed") === "1";
+    const banner = document.getElementById("inappBanner");
+    if (isInApp && !dismissed && banner) banner.classList.add("show");
+    const btn = document.getElementById("btnDismissInapp");
+    if (btn) {
+      btn.onclick = () => {
+        if (banner) banner.classList.remove("show");
+        try { sessionStorage.setItem("bluefrog_inapp_dismissed", "1"); } catch {}
+      };
+    }
+  } catch {}
+})();
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

@@ -5,13 +5,19 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
 /sw.js
-  Cache-Control: no-cache, no-store, must-revalidate
+  Cache-Control: no-cache, must-revalidate
 
 /manifest.json
-  Cache-Control: no-cache
+  Cache-Control: public, max-age=3600, must-revalidate
 
 /classes.json
-  Cache-Control: no-cache, no-store, must-revalidate
+  Cache-Control: public, max-age=300, must-revalidate
 
 /classes.meta.json
-  Cache-Control: no-cache, no-store, must-revalidate
+  Cache-Control: public, max-age=300, must-revalidate
+
+/*.png
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/*.jpg
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
