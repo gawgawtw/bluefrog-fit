@@ -1,0 +1,79 @@
+name: Update World Gym Classes
+
+on:
+  schedule:
+    # 每日台灣時間 03:00 (UTC 19:00) 與 17:00 (UTC 09:00) 自動更新
+    - cron: "0 19 * * *"
+    - cron: "0 9 * * *"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "抓取天數（1-14，預設 7）"
+        required: false
+        default: "7"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-worldgym-classes
+  cancel-in-progress: false
+
+jobs:
+  fetch-and-update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Fetch World Gym schedules (111 branches)
+        run: node scripts/fetch-classes.mjs --days=${{ inputs.days || '7' }}
+
+      - name: Validate classes.json
+        run: node scripts/validate-classes.mjs public/classes.json
+
+      - name: Write job summary
+        run: |
+          node -e '
+            const fs = require("fs");
+            const meta = JSON.parse(fs.readFileSync("public/classes.meta.json", "utf8"));
+            const lines = [
+              "### 藍鑽蛙課表自動更新摘要",
+              `- **更新時間（台灣）**：${meta.updated_at}`,
+              `- **日期區間**：${meta.date_range.from} ~ ${meta.date_range.to}`,
+              `- **總課程堂數**：${meta.total_classes} 堂`,
+              `- **成功分店**：${meta.branches_succeeded} / ${meta.branches_attempted} 店`,
+              `- **失敗保留舊資料**：${meta.branches_failed} 店`
+            ];
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
+          '
+
+      - name: Commit & push updated classes.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/classes.json public/classes.meta.json
+          if git diff --cached --quiet; then
+            echo "課表資料無異動，略過 commit"
+          else
+            git commit -m "chore(data): auto-update classes.json"
+            git push
+          fi
+
+      # 若未使用 Cloudflare Pages Git 整合，也可於 Repo Secrets 設定下列三項後啟用直接推送：
+      # CLOUDFLARE_API_TOKEN、CLOUDFLARE_ACCOUNT_ID、CF_PAGES_PROJECT
+      - name: Deploy to Cloudflare Pages (optional Wrangler)
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' && secrets.CF_PAGES_PROJECT != '' }}
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy public --project-name=${{ secrets.CF_PAGES_PROJECT }}

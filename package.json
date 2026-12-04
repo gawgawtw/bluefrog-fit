@@ -1,0 +1,17 @@
+{
+  "name": "bluefrog-fit",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "description": "藍鑽蛙課表 BlueFrog Fit v3 — 全台 World Gym 跨分店有氧課表搜尋與個人排課 PWA",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "fetch:classes": "node scripts/fetch-classes.mjs",
+    "fetch:sanchong": "node scripts/fetch-classes.mjs --branches=new-taipei-sanchong --days=7",
+    "validate:classes": "node scripts/validate-classes.mjs",
+    "build:icons": "node scripts/generate-icons.mjs",
+    "build:zip": "node scripts/build-zip.mjs"
+  }
+}

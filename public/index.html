@@ -1,0 +1,2745 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>藍鑽蛙課表 BlueFrog Fit｜全台跨分店有氧課表搜尋</title>
+  <meta name="description" content="全台 16 縣市 111 間 World Gym 跨分店有氧課表搜尋系統，支援常用分店群組、多日與全週篩選、衝堂轉場偵測、課表圖分享與行事曆匯出。" />
+  <meta name="theme-color" content="#072b2b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="藍鑽蛙課" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png" />
+  <style>
+    :root {
+      --bg: #f3f6f5;
+      --surface: #ffffff;
+      --surface-alt: #f8faf9;
+      --surface-tint: #edf5f3;
+      --ink: #0d1f1f;
+      --ink-soft: #334e4e;
+      --muted: #607777;
+      --border: #dce6e4;
+      --border-strong: #c2d4d0;
+      --primary: #0f766e;
+      --primary-hover: #0d625b;
+      --primary-soft: #e6f4f1;
+      --gold: #d97706;
+      --gold-soft: #fef3c7;
+      --gold-ink: #92400e;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --header-bg: linear-gradient(135deg, #062121 0%, #0b3a3a 58%, #11524e 100%);
+      --prism: linear-gradient(90deg, #ef4444, #f97316, #eab308, #22c55e, #3b82f6, #a855f7);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow-xs: 0 1px 2px rgba(7, 33, 33, 0.05);
+      --shadow-sm: 0 4px 14px rgba(7, 33, 33, 0.06);
+      --shadow-md: 0 12px 28px rgba(7, 33, 33, 0.12);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #081314;
+      --surface: #102022;
+      --surface-alt: #14282a;
+      --surface-tint: #153133;
+      --ink: #eff5f4;
+      --ink-soft: #c5d6d4;
+      --muted: #8aa3a1;
+      --border: #1d3538;
+      --border-strong: #2a4a4e;
+      --primary: #14b8a6;
+      --primary-hover: #2dd4bf;
+      --primary-soft: rgba(20, 184, 166, 0.16);
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.16);
+      --gold-ink: #fcd34d;
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.15);
+      --danger-border: rgba(248, 113, 113, 0.35);
+      --success: #34d399;
+      --success-soft: rgba(16, 185, 129, 0.16);
+      --header-bg: linear-gradient(135deg, #041516 0%, #092b2c 60%, #0e3d3a 100%);
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.32);
+      --shadow-md: 0 16px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding-bottom: calc(86px + var(--safe-bottom));
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    button, input { font-family: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .ic {
+      width: 16px; height: 16px;
+      display: inline-block; vertical-align: -2px;
+      flex-shrink: 0; stroke: currentColor; fill: none;
+      stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .ic-sm { width: 14px; height: 14px; }
+    .ic-lg { width: 20px; height: 20px; }
+
+    .app-shell {
+      max-width: 780px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+    }
+
+    /* Sticky Brand Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--header-bg);
+      color: #f8fafc;
+      padding: calc(12px + var(--safe-top)) 16px 14px;
+      box-shadow: 0 6px 24px rgba(4, 21, 22, 0.26);
+    }
+    .topbar::after {
+      content: "";
+      position: absolute; left: 0; right: 0; bottom: 0; height: 2.5px;
+      background: var(--prism);
+      opacity: 0.92;
+    }
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand-avatar-ring {
+      width: 42px; height: 42px; border-radius: 13px; padding: 2px;
+      background: var(--prism);
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+    }
+    .brand-avatar-ring img {
+      width: 100%; height: 100%; object-fit: cover;
+      border-radius: 11px; display: block;
+      background: #062121;
+    }
+    .brand-text { min-width: 0; }
+    .brand-title-row { display: flex; align-items: center; gap: 7px; }
+    .brand h1 {
+      margin: 0; font-size: 17.5px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2;
+      color: #ffffff;
+    }
+    .brand-tag {
+      font-size: 10px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase;
+      color: #fde68a; background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(253, 230, 138, 0.32);
+      padding: 1.5px 6px; border-radius: 999px;
+    }
+    .brand p {
+      margin: 2px 0 0; font-size: 11.5px; color: rgba(226, 240, 238, 0.82);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .btn-header {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+    .btn-header.icon-only { padding: 7px 9px; }
+
+    /* Search Input */
+    .smart-search-wrap { margin-top: 12px; position: relative; }
+    .smart-search {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      padding: 10px 40px 10px 38px;
+      font-size: 16px;
+      background: rgba(255, 255, 255, 0.96);
+      color: #0d1f1f;
+      outline: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+      transition: box-shadow 0.16s ease;
+    }
+    html[data-theme="dark"] .smart-search {
+      background: rgba(16, 32, 34, 0.94);
+      color: #eff5f4;
+      border-color: rgba(45, 212, 191, 0.24);
+    }
+    .smart-search::placeholder { color: #7b9393; font-size: 13.5px; }
+    .search-icon {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      color: var(--primary); pointer-events: none; display: inline-flex;
+    }
+    .search-clear {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      border: none; background: var(--border); color: var(--ink-soft);
+      width: 24px; height: 24px; border-radius: 50%;
+      display: none; align-items: center; justify-content: center;
+    }
+    .search-clear.show { display: inline-flex; }
+
+    .page { display: none; padding: 14px 14px 28px; }
+    .page.active { display: block; }
+
+    /* Custom Data Notice */
+    .custom-data-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--primary-soft); border: 1px solid var(--border-strong);
+      color: var(--primary); border-radius: 12px;
+      padding: 9px 12px; font-size: 12.5px; font-weight: 700; margin-bottom: 12px;
+    }
+    .custom-data-banner.show { display: flex; }
+
+    /* Horizontal Chips */
+    .scroll-row {
+      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .scroll-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex-shrink: 0;
+      display: inline-flex; align-items: center; gap: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-soft);
+      padding: 6.5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: all 0.16s ease;
+    }
+    .chip.active {
+      background: var(--primary); border-color: var(--primary); color: #ffffff;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.28);
+    }
+    html[data-theme="dark"] .chip.active { color: #041516; }
+
+    .chip.preset-chip {
+      background: var(--gold-soft);
+      border-color: rgba(217, 119, 6, 0.35);
+      color: var(--gold-ink);
+    }
+    .chip.preset-chip.active {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #ffffff;
+    }
+
+    /* Surface Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-xs);
+    }
+    .panel-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px; gap: 8px;
+    }
+    .panel-title {
+      font-size: 13px; font-weight: 800; color: var(--ink);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .text-btn {
+      background: none; border: none; color: var(--primary);
+      font-size: 12px; font-weight: 700; padding: 3px 7px; border-radius: 6px;
+    }
+
+    /* Branch Selector Trigger */
+    .branch-trigger {
+      width: 100%;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--primary);
+      border-radius: 14px;
+      padding: 12px 14px; text-align: left; margin-bottom: 8px;
+      box-shadow: var(--shadow-xs);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .branch-trigger-left { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .branch-trigger-title {
+      font-size: 12px; font-weight: 700; color: var(--primary);
+      display: flex; align-items: center; gap: 5px;
+    }
+    .branch-trigger-sub {
+      font-size: 14px; font-weight: 700; color: var(--ink);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .badge-count {
+      background: var(--primary-soft); color: var(--primary);
+      border: 1px solid var(--border-strong);
+      font-size: 12px; font-weight: 800;
+      padding: 5px 11px; border-radius: 999px; flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .preset-row {
+      display: flex; align-items: center; gap: 6px;
+      overflow-x: auto; scrollbar-width: none;
+      margin-bottom: 12px; padding-bottom: 2px;
+    }
+    .preset-row::-webkit-scrollbar { display: none; }
+
+    /* Date Controls */
+    .date-controls {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 7px; padding: 0 2px;
+    }
+    .date-controls-label {
+      font-size: 12px; font-weight: 700; color: var(--muted);
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .date-strip {
+      display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .date-strip::-webkit-scrollbar { display: none; }
+    .date-btn {
+      flex: 0 0 auto; min-width: 60px;
+      border: 1px solid var(--border); background: var(--surface);
+      border-radius: 12px; padding: 8px 7px; text-align: center;
+      transition: all 0.15s ease;
+      font-variant-numeric: tabular-nums;
+    }
+    .date-btn .dow { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .date-btn .dom { font-size: 14px; font-weight: 800; color: var(--ink); margin-top: 2px; }
+    .date-btn.active {
+      background: var(--primary); border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
+    }
+    .date-btn.active .dow, .date-btn.active .dom { color: #ffffff; }
+    html[data-theme="dark"] .date-btn.active .dow,
+    html[data-theme="dark"] .date-btn.active .dom { color: #041516; }
+
+    .date-btn.all-days { background: var(--surface-tint); border-color: var(--border-strong); }
+    .date-btn.all-days.active { background: #0b3a3a; border-color: #0b3a3a; }
+    html[data-theme="dark"] .date-btn.all-days.active { background: var(--gold); border-color: var(--gold); }
+    .date-btn.all-days.active .dow, .date-btn.all-days.active .dom { color: #ffffff; }
+    html[data-theme="dark"] .date-btn.all-days.active .dow,
+    html[data-theme="dark"] .date-btn.all-days.active .dom { color: #041516; }
+
+    /* Course Grid */
+    .course-btn-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .course-pill {
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--ink-soft);
+      border-radius: 9px; padding: 6px 10px; font-size: 12px; font-weight: 700;
+      transition: all 0.14s ease;
+    }
+    .course-pill.active {
+      background: var(--primary); border-color: var(--primary); color: #ffffff;
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.24);
+    }
+    html[data-theme="dark"] .course-pill.active { color: #041516; }
+
+    .results-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px; color: var(--muted); margin: 4px 2px 10px; flex-wrap: wrap;
+    }
+    .results-meta strong { color: var(--ink); font-weight: 800; font-variant-numeric: tabular-nums; }
+
+    /* Class Grid & Cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    @media (min-width: 720px) {
+      .cards-grid.two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .class-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-xs);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .class-card::before {
+      content: "";
+      position: absolute; left: 0; top: 0; bottom: 0; width: 3.5px;
+      background: var(--primary);
+    }
+    .class-card.is-booking::before { background: var(--gold); }
+
+    .class-time {
+      min-width: 68px;
+      text-align: center;
+      padding-right: 11px;
+      border-right: 1px solid var(--border);
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .class-time .t-date {
+      font-size: 10.5px; font-weight: 800; color: var(--primary); margin-bottom: 2px;
+    }
+    .class-time .t-start { font-size: 17px; font-weight: 900; color: var(--ink); letter-spacing: -0.02em; }
+    .class-time .t-end { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+    .class-info { flex: 1; min-width: 0; }
+    .class-name {
+      font-size: 15px; font-weight: 800; color: var(--ink);
+      display: flex; align-items: center; gap: 5px; flex-wrap: wrap; line-height: 1.3;
+    }
+    .badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 5px; line-height: 1.25;
+      letter-spacing: 0.02em;
+    }
+    .badge-exclusive {
+      border: 1px solid rgba(217, 119, 6, 0.45);
+      color: var(--gold-ink); background: var(--gold-soft);
+    }
+    .badge-booking {
+      background: var(--danger-soft); color: var(--danger);
+      border: 1px solid var(--danger-border);
+    }
+    .badge-sub {
+      background: var(--ink-soft); color: var(--surface);
+      border-radius: 999px; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 2px;
+    }
+
+    .class-meta {
+      margin-top: 6px;
+      display: flex; flex-wrap: wrap; gap: 4px 10px;
+      font-size: 12px; color: var(--muted); align-items: center;
+    }
+    .meta-item { display: inline-flex; align-items: center; gap: 4px; }
+
+    .class-actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+    .btn-add {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      border: 1.5px solid var(--primary); background: var(--primary-soft); color: var(--primary);
+      border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 800;
+      transition: all 0.15s ease; white-space: nowrap;
+    }
+    .btn-add.saved { background: var(--primary); color: #ffffff; }
+    html[data-theme="dark"] .btn-add.saved { color: #041516; }
+
+    /* Teacher Cards */
+    .teacher-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px 14px; box-shadow: var(--shadow-xs);
+    }
+    .teacher-top { display: flex; align-items: center; justify-content: space-between; gap: 11px; cursor: pointer; }
+    .teacher-avatar {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: var(--primary-soft); color: var(--primary);
+      border: 1px solid var(--border-strong);
+      font-weight: 900; font-size: 16px; display: grid; place-items: center; flex-shrink: 0;
+    }
+    .teacher-main { flex: 1; min-width: 0; }
+    .teacher-name { font-size: 15px; font-weight: 800; color: var(--ink); }
+    .teacher-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .btn-follow {
+      display: inline-flex; align-items: center; gap: 4px;
+      border: 1px solid var(--border-strong); background: var(--surface-alt); color: var(--ink-soft);
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; flex-shrink: 0;
+    }
+    .btn-follow.following {
+      background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger);
+    }
+    .teacher-schedule { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border); display: none; }
+    .teacher-schedule.open { display: block; }
+    .mini-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12.5px;
+    }
+    .mini-row:last-child { border-bottom: none; }
+
+    /* Alerts */
+    .transit-alert, .conflict-alert, .info-alert {
+      border-radius: 11px; padding: 9px 12px; font-size: 12px; font-weight: 700;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .transit-alert {
+      background: var(--gold-soft); border: 1px solid rgba(217, 119, 6, 0.38); color: var(--gold-ink);
+    }
+    .conflict-alert {
+      background: var(--danger-soft); border: 1px solid var(--danger-border); color: var(--danger); font-weight: 800;
+    }
+    .info-alert {
+      background: var(--primary-soft); border: 1px solid var(--border-strong); color: var(--primary);
+    }
+
+    .my-header-actions { display: flex; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
+    .my-actions-row { display: flex; gap: 7px; margin-top: 10px; flex-wrap: wrap; }
+    .btn-sm {
+      display: inline-flex; align-items: center; gap: 5px;
+      border: 1px solid var(--border-strong); background: var(--surface-alt); color: var(--ink-soft);
+      border-radius: 9px; padding: 6px 10px; font-size: 12px; font-weight: 700;
+      transition: all 0.15s ease;
+    }
+    .btn-sm.primary { background: var(--primary-soft); border-color: var(--border-strong); color: var(--primary); }
+    .btn-sm.done { background: var(--success-soft); border-color: rgba(5, 150, 105, 0.35); color: var(--success); }
+    .btn-sm.danger { background: var(--danger-soft); border-color: var(--danger-border); color: var(--danger); }
+
+    /* Mascot / Frog Companion Stage (uses frog-stage.jpg) */
+    .frog-stage {
+      background: linear-gradient(155deg, #062121 0%, #0b3939 58%, #104946 100%);
+      color: #f8fafc;
+      border-radius: 22px; padding: 20px 16px 20px; text-align: center;
+      border: 1px solid rgba(253, 230, 138, 0.25);
+      box-shadow: var(--shadow-md);
+      margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+    .frog-stage::before {
+      content: "";
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: var(--prism);
+    }
+    .frog-speech {
+      display: inline-block; background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(8px);
+      color: #f8fafc;
+      font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 12px;
+      margin-bottom: 14px; max-width: 92%;
+    }
+    .frog-portrait-frame {
+      width: 198px; height: 198px; margin: 0 auto; cursor: pointer;
+      border-radius: 26px; padding: 4px;
+      background: linear-gradient(135deg, #94a3b8, #cbd5e1);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+      position: relative;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .frog-portrait-frame.lv-2 { background: linear-gradient(135deg, #14b8a6, #38bdf8); }
+    .frog-portrait-frame.lv-3 { background: linear-gradient(135deg, #f59e0b, #fde047, #d97706); }
+    .frog-portrait-frame.lv-4 { background: linear-gradient(135deg, #fbbf24, #2dd4bf, #38bdf8); }
+    .frog-portrait-frame.lv-5 {
+      background: var(--prism);
+      box-shadow: 0 0 28px rgba(245, 158, 11, 0.35), 0 12px 30px rgba(0, 0, 0, 0.48);
+    }
+    .frog-portrait-frame.hop { transform: translateY(-10px) scale(1.03); }
+    .frog-portrait-frame img {
+      width: 100%; height: 100%; object-fit: cover;
+      border-radius: 22px; display: block;
+    }
+    .frog-lv-ribbon {
+      position: absolute; top: -10px; right: -10px;
+      background: #062121; color: #fde68a;
+      border: 1.5px solid #f59e0b;
+      font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+    }
+    .level-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-top: 14px; background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(253, 230, 138, 0.35);
+      color: #fde68a;
+      font-size: 12.5px; font-weight: 800; padding: 5px 14px; border-radius: 999px;
+    }
+    .progress-track {
+      margin: 12px auto 6px; max-width: 300px; height: 8px;
+      background: rgba(255, 255, 255, 0.18); border-radius: 999px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; background: var(--prism);
+      border-radius: 999px; transition: width 0.35s ease;
+    }
+    .frog-next-hint { font-size: 12px; color: rgba(226, 240, 238, 0.88); font-weight: 600; }
+
+    .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 13px 8px; text-align: center; box-shadow: var(--shadow-xs);
+    }
+    .stat-num {
+      font-size: 23px; font-weight: 900; color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-lbl { font-size: 11.5px; color: var(--muted); margin-top: 3px; font-weight: 600; }
+
+    .milestone-row {
+      display: flex; align-items: baseline; gap: 8px;
+      padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 12.5px;
+    }
+    .milestone-row:last-child { border-bottom: none; }
+    .milestone-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+      background: var(--border-strong); transform: translateY(-1px);
+    }
+    .milestone-row.unlocked .milestone-dot { background: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 780px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px calc(8px + var(--safe-bottom)); z-index: 50;
+    }
+    html[data-theme="dark"] .bottom-nav { background: rgba(16, 32, 34, 0.94); }
+
+    .nav-item {
+      border: none; background: none; display: flex; flex-direction: column;
+      align-items: center; gap: 3px; color: var(--muted); font-size: 11px; font-weight: 700;
+      padding: 5px 4px; position: relative; transition: color 0.15s ease;
+    }
+    .nav-item::before {
+      content: ""; position: absolute; top: -6px; width: 28px; height: 2.5px;
+      border-radius: 999px; background: transparent; transition: background-color 0.16s ease;
+    }
+    .nav-item.active { color: var(--primary); }
+    .nav-item.active::before { background: var(--primary); }
+    .nav-badge {
+      position: absolute; top: 0; right: calc(50% - 22px);
+      background: var(--danger); color: #ffffff;
+      font-size: 10px; font-weight: 800; min-width: 17px; height: 17px;
+      border-radius: 999px; display: none; align-items: center; justify-content: center; padding: 0 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-badge.show { display: inline-flex; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(4, 16, 17, 0.62);
+      backdrop-filter: blur(3px);
+      z-index: 80; display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-backdrop.center { align-items: center; padding: 16px; }
+    .sheet {
+      width: 100%; max-width: 640px; height: 82vh; background: var(--surface);
+      border-radius: 22px 22px 0 0; display: flex; flex-direction: column; overflow: hidden;
+      border-top: 1px solid var(--border);
+    }
+    .dialog-card {
+      width: 100%; max-width: 480px; max-height: 88vh; background: var(--surface);
+      border-radius: 20px; display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: var(--shadow-md); border: 1px solid var(--border);
+    }
+    .sheet-head {
+      padding: 14px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .sheet-head h3 { margin: 0; font-size: 15.5px; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+    .sheet-presets-bar {
+      padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--surface-alt);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .preset-save-row { display: flex; gap: 6px; }
+    .preset-input {
+      flex: 1; border: 1px solid var(--border-strong); border-radius: 10px;
+      padding: 7px 10px; font-size: 16px; outline: none; background: var(--surface); color: var(--ink);
+    }
+    .preset-input::placeholder { font-size: 12.5px; color: var(--muted); }
+    .sheet-body { flex: 1; display: grid; grid-template-columns: 126px 1fr; overflow: hidden; }
+    .county-col { background: var(--surface-alt); border-right: 1px solid var(--border); overflow-y: auto; }
+    .county-item {
+      width: 100%; border: none; background: transparent; padding: 13px 10px;
+      text-align: left; font-size: 13px; font-weight: 700; color: var(--muted);
+      display: flex; align-items: center; justify-content: space-between;
+      border-left: 3px solid transparent;
+    }
+    .county-item.active { background: var(--surface); color: var(--primary); border-left-color: var(--primary); }
+    .county-dot {
+      background: var(--primary); color: #ffffff; font-size: 10px; font-weight: 800;
+      min-width: 18px; height: 18px; border-radius: 999px; display: inline-grid; place-items: center; padding: 0 5px;
+    }
+    html[data-theme="dark"] .county-dot { color: #041516; }
+
+    .branch-col { overflow-y: auto; padding: 10px 12px; }
+    .branch-col-top {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+    }
+    .branch-check {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 11px 12px; border: 1px solid var(--border); border-radius: 11px;
+      margin-bottom: 7px; cursor: pointer; font-size: 13.5px; font-weight: 700; color: var(--ink);
+    }
+    .branch-check.checked { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+    .sheet-foot {
+      padding: 12px 16px calc(12px + var(--safe-bottom)); border-top: 1px solid var(--border);
+      display: flex; gap: 10px; background: var(--surface);
+    }
+    .btn-primary-full {
+      flex: 1; border: none; background: var(--primary);
+      color: #ffffff; border-radius: 11px; padding: 11px 14px; font-size: 14px; font-weight: 800;
+    }
+    html[data-theme="dark"] .btn-primary-full { color: #041516; }
+    .btn-secondary {
+      border: 1px solid var(--border-strong); background: var(--surface-alt); color: var(--ink-soft);
+      border-radius: 11px; padding: 11px 16px; font-size: 13.5px; font-weight: 700;
+    }
+
+    .poster-preview-body {
+      padding: 14px; overflow-y: auto; text-align: center; background: var(--surface-alt);
+    }
+    .poster-preview-body img {
+      max-width: 100%; border-radius: 14px; box-shadow: var(--shadow-md);
+      display: block; margin: 0 auto;
+    }
+    .poster-hint { font-size: 12px; color: var(--muted); margin-top: 10px; font-weight: 600; }
+
+    .empty-box {
+      text-align: center; padding: 40px 20px; color: var(--muted);
+      background: var(--surface); border-radius: 16px; border: 1px dashed var(--border-strong);
+    }
+    .empty-icon {
+      width: 44px; height: 44px; border-radius: 14px; margin: 0 auto 10px;
+      background: var(--primary-soft); color: var(--primary);
+      display: grid; place-items: center;
+    }
+
+    .toast {
+      position: fixed; top: calc(16px + var(--safe-top)); left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: #062121; color: #f8fafc;
+      border: 1px solid rgba(253, 230, 138, 0.28);
+      padding: 10px 16px; border-radius: 999px;
+      font-size: 13px; font-weight: 700; z-index: 120; opacity: 0; pointer-events: none;
+      transition: all 0.22s ease; box-shadow: var(--shadow-md);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (hover: hover) {
+      .btn-header:hover { background: rgba(255, 255, 255, 0.18); }
+      .chip:hover:not(.active) { border-color: var(--primary); background: var(--primary-soft); }
+      .course-pill:hover:not(.active) { border-color: var(--primary); background: var(--primary-soft); }
+      .branch-check:hover:not(.checked) { background: var(--surface-alt); }
+      .class-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
+      .btn-primary-full:hover { background: var(--primary-hover); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <div class="brand-avatar-ring">
+          <img src="/frog-avatar.jpg" alt="藍鑽蛙標誌" width="38" height="38" />
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1>藍鑽蛙課表</h1>
+            <span class="brand-tag">PRO</span>
+          </div>
+          <p id="dataSourceLabel">全台 16 縣市 111 店跨館有氧課表</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-header icon-only" id="btnToggleTheme" aria-label="切換深色與淺色模式" title="切換深淺模式">
+          <svg class="ic" id="themeIcon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button class="btn-header" id="btnImportJson" title="匯入自訂課表 JSON">
+          <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>匯入</span>
+        </button>
+        <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none" />
+      </div>
+    </div>
+
+    <div class="smart-search-wrap" id="searchBarWrap">
+      <span class="search-icon">
+        <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </span>
+      <input type="text" id="smartSearchInput" class="smart-search" placeholder="智慧搜尋：今晚Body Combat、週五預約、Karen..." autocomplete="off" />
+      <button class="search-clear" id="btnClearSearch" aria-label="清除搜尋">
+        <svg class="ic ic-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- PAGE 1: 找課表 -->
+  <main id="page-schedule" class="page active">
+    <div class="custom-data-banner" id="customDataBanner">
+      <span id="customDataText">已載入自訂課表</span>
+      <button class="btn-sm danger" id="btnRestoreDefaultData">還原預設</button>
+    </div>
+
+    <div class="scroll-row" style="margin-bottom: 10px;">
+      <button class="chip quick-q" data-q="今晚">今晚晚課</button>
+      <button class="chip quick-q" data-q="獨家">獨家課程</button>
+      <button class="chip quick-q" data-q="預約">需預約</button>
+      <button class="chip quick-q" data-q="代課">代課異動</button>
+      <button class="chip quick-q" data-q="BODYCOMBAT">Body Combat</button>
+      <button class="chip quick-q" data-q="GROOVE">GROOVE</button>
+      <button class="chip quick-q" data-q="ZUMBA">ZUMBA</button>
+    </div>
+
+    <button class="branch-trigger" id="openBranchSheet">
+      <div class="branch-trigger-left">
+        <span class="branch-trigger-title">
+          <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>縣市與分店（跨館多選 · 群組收藏）</span>
+        </span>
+        <span class="branch-trigger-sub" id="selectedBranchesPreview">載入中...</span>
+      </div>
+      <span class="badge-count" id="selectedBranchCount">0 店</span>
+    </button>
+
+    <div class="preset-row" id="quickPresetRow"></div>
+
+    <div class="date-controls">
+      <span class="date-controls-label" id="dateSelectionLabel">
+        <svg class="ic ic-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span id="dateSelectionText">選擇日期</span>
+      </span>
+      <button class="text-btn" id="btnToggleMultiDate">開啟多日複選</button>
+    </div>
+    <div class="date-strip" id="dateStrip"></div>
+
+    <div class="scroll-row" style="margin-bottom: 12px;" id="timeSlotRow">
+      <button class="chip active" data-slot="all">全時段</button>
+      <button class="chip" data-slot="morning">早課 12:00前</button>
+      <button class="chip" data-slot="afternoon">午間 12:00–18:00</button>
+      <button class="chip" data-slot="evening">晚課 18:00–21:00</button>
+      <button class="chip" data-slot="night">深夜 21:00後</button>
+    </div>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <svg class="ic ic-sm" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+          <span>課程名稱篩選</span>
+          <span id="selectedCourseBadge" style="color:var(--primary);font-weight:800;"></span>
+        </div>
+        <div>
+          <button class="text-btn" id="btnClearCourses" style="display:none;color:var(--danger);">清除</button>
+          <button class="text-btn" id="btnToggleCourses">展開全部</button>
+        </div>
+      </div>
+      <div class="course-btn-grid" id="courseBtnGrid"></div>
+    </section>
+
+    <div class="results-meta">
+      <span id="resultSummary">共 <strong>0</strong> 堂課</span>
+      <span id="smartHint" style="color:var(--primary);font-weight:700;"></span>
+    </div>
+
+    <div id="classListContainer" class="cards-grid two-col"></div>
+  </main>
+
+  <!-- PAGE 2: 找老師 -->
+  <main id="page-teachers" class="page">
+    <div class="scroll-row" style="margin-bottom: 12px;">
+      <button class="chip active" id="teacherFilterAll">全部老師</button>
+      <button class="chip" id="teacherFilterFav">已關注老師</button>
+    </div>
+    <div id="teacherListContainer" class="cards-grid two-col"></div>
+  </main>
+
+  <!-- PAGE 3: 我的課表 -->
+  <main id="page-my" class="page">
+    <div class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+      <div>
+        <div style="font-size:15px;font-weight:800;color:var(--ink);">我的排課清單</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px;">自動偵測同館衝堂與跨館轉場時間</div>
+      </div>
+      <div class="my-header-actions">
+        <button class="btn-sm primary" id="btnSharePoster">
+          <svg class="ic ic-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <span>產生課表圖</span>
+        </button>
+        <button class="btn-sm primary" id="btnExportAllIcs">
+          <svg class="ic ic-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span>匯出 .ics</span>
+        </button>
+      </div>
+    </div>
+    <div id="myScheduleContainer" class="cards-grid"></div>
+  </main>
+
+  <!-- PAGE 4: 藍鑽蛙夥伴 -->
+  <main id="page-frog" class="page">
+    <div class="frog-stage">
+      <div class="frog-speech" id="frogSpeech">點擊藍鑽金蛙，補充今天的彩虹有氧能量</div>
+      <div class="frog-portrait-frame lv-1" id="frogMascot" title="點擊藍鑽金蛙互動">
+        <img src="/frog-stage.jpg" alt="六色彩虹鑽眼金蛙夥伴" width="190" height="190" />
+        <span class="frog-lv-ribbon" id="frogLvRibbon">LV.1</span>
+      </div>
+      <div class="level-pill" id="frogLevelPill">Lv.1 結晶蝌蚪</div>
+      <div class="progress-track"><div class="progress-fill" id="frogProgressFill" style="width:10%"></div></div>
+      <div class="frog-next-hint" id="frogNextHint">再完課 3 堂進化下一階段</div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="stat-box"><div class="stat-num" id="statDoneCount">0</div><div class="stat-lbl">總完課堂數</div></div>
+      <div class="stat-box"><div class="stat-num" id="statBranchCount">0</div><div class="stat-lbl">制霸分店數</div></div>
+      <div class="stat-box"><div class="stat-num" id="statCourseCount">0</div><div class="stat-lbl">解鎖課程數</div></div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <svg class="ic ic-sm" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>彩虹結晶進化里程碑</span>
+        </div>
+      </div>
+      <div id="milestoneList"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span>個人資料備份與還原</span>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.55;">
+        換手機或清除瀏覽器資料前，可先匯出完課紀錄、常用分店群組、排課清單與關注老師。
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn-sm primary" id="btnExportBackup">匯出個人備份</button>
+        <button class="btn-sm" id="btnImportBackup">還原個人備份</button>
+        <input type="file" id="backupFileInput" accept=".json,application/json" style="display:none" />
+      </div>
+    </section>
+
+    <section class="panel" style="font-size:12px;color:var(--muted);line-height:1.65;">
+      <strong style="color:var(--ink);">關於本站與免責聲明</strong><br/>
+      藍鑽蛙課表（BlueFrog Fit）為非官方 World Gym 跨分店課表搜尋輔助工具，涵蓋全台 16 縣市 111 間免費團課分店。未串接線上 <code>classes.json</code> 時以預覽資料呈現，實際開課、預約名額與代課異動請一律以官方 App 及各分店公告為準。個人排課與完課紀錄皆僅儲存於您的裝置本機。
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="主導覽列">
+    <button class="nav-item active" data-tab="schedule">
+      <svg class="ic ic-lg" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span>找課表</span>
+    </button>
+    <button class="nav-item" data-tab="teachers">
+      <svg class="ic ic-lg" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>找老師</span>
+    </button>
+    <button class="nav-item" data-tab="my">
+      <svg class="ic ic-lg" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>我的課表</span>
+      <span class="nav-badge" id="myBadge">0</span>
+    </button>
+    <button class="nav-item" data-tab="frog">
+      <svg class="ic ic-lg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      <span>藍鑽蛙</span>
+    </button>
+  </nav>
+</div>
+
+<!-- County + Branch Bottom Sheet -->
+<div class="modal-backdrop" id="branchModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3>
+        <svg class="ic" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span>全台縣市與分店（111 店）</span>
+      </h3>
+      <button class="text-btn" id="btnCloseBranchModal" style="font-size:14px;">關閉</button>
+    </div>
+    <div class="sheet-presets-bar">
+      <div class="preset-save-row">
+        <input type="text" id="presetNameInput" class="preset-input" maxlength="16" placeholder="輸入群組名稱（如：平日下班圈）收藏目前勾選" />
+        <button class="btn-sm primary" id="btnSavePreset">存為群組</button>
+      </div>
+      <div class="scroll-row" id="modalPresetList"></div>
+    </div>
+    <div class="sheet-body">
+      <div class="county-col" id="countyCol"></div>
+      <div class="branch-col" id="branchCol"></div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn-secondary" id="btnResetBranches">清空重選</button>
+      <button class="btn-primary-full" id="btnConfirmBranches">套用分店</button>
+    </div>
+  </div>
+</div>
+
+<!-- Schedule Poster Share Modal -->
+<div class="modal-backdrop center" id="posterModal">
+  <div class="dialog-card">
+    <div class="sheet-head">
+      <h3>我的課表分享圖</h3>
+      <button class="text-btn" id="btnClosePosterModal" style="font-size:14px;">關閉</button>
+    </div>
+    <div class="poster-preview-body">
+      <img id="posterImg" alt="藍鑽蛙我的課表分享圖" />
+      <div class="poster-hint">手機可長按圖片存入相簿，或點擊下方分享／下載按鈕</div>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn-secondary" id="btnNativeSharePoster" style="display:none;">系統分享</button>
+      <button class="btn-primary-full" id="btnDownloadPoster">下載 PNG 圖片</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// =========================================================
+// 0. 安全工具、SVG 圖示常數與台灣時區工具
+// =========================================================
+const SVG_PIN = `<svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`;
+const SVG_ROOM = `<svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M3 21h18"/><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"/><path d="M14 12h.01"/></svg>`;
+const SVG_USER = `<svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+const SVG_ALERT = `<svg class="ic" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
+const SVG_CLOCK = `<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`;
+const SVG_CHECK = `<svg class="ic ic-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`;
+const SVG_PLUS = `<svg class="ic ic-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`;
+const SVG_CAL = `<svg class="ic ic-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`;
+const SVG_STAR = `<svg class="ic ic-sm" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function escapeIcsText(value) {
+  return String(value ?? "")
+    .replace(/\\/g, "\\\\")
+    .replace(/\r?\n/g, "\\n")
+    .replace(/;/g, "\\;")
+    .replace(/,/g, "\\,");
+}
+
+function pad2(n) {
+  return String(n).padStart(2, "0");
+}
+
+function getTaipeiTodayParts() {
+  const fmt = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Taipei",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  });
+  const parts = Object.fromEntries(fmt.formatToParts(new Date()).map((p) => [p.type, p.value]));
+  return {
+    year: Number(parts.year),
+    month: Number(parts.month),
+    day: Number(parts.day),
+    iso: `${parts.year}-${parts.month}-${parts.day}`
+  };
+}
+
+const WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
+
+function parseIsoDateInfo(iso, todayIso) {
+  const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return null;
+  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+  const utc = new Date(Date.UTC(y, mo - 1, d));
+  if (Number.isNaN(utc.getTime())) return null;
+  const weekday = utc.getUTCDay();
+
+  let label = `週${WEEKDAYS[weekday]}`;
+  if (todayIso) {
+    const [ty, tmo, td] = todayIso.split("-").map(Number);
+    const diffDays = Math.round((utc.getTime() - Date.UTC(ty, tmo - 1, td)) / 86400000);
+    if (diffDays === 0) label = "今";
+    else if (diffDays === 1) label = "明";
+  }
+  return { iso, label, dom: `${mo}/${d}`, weekday };
+}
+
+function getNext7TaipeiDays() {
+  const today = getTaipeiTodayParts();
+  const days = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(Date.UTC(today.year, today.month - 1, today.day + i));
+    const iso = `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}`;
+    days.push(parseIsoDateInfo(iso, today.iso));
+  }
+  return days;
+}
+
+const TODAY_ISO = getTaipeiTodayParts().iso;
+const SEVEN_DAYS = getNext7TaipeiDays();
+let AVAILABLE_DAYS = [...SEVEN_DAYS];
+
+function addMinutes(hhmm, mins) {
+  const [h, m] = String(hhmm || "00:00").split(":").map(Number);
+  const total = h * 60 + m + (Number(mins) || 60);
+  const nh = Math.floor(total / 60) % 24;
+  const nm = total % 60;
+  return `${pad2(nh)}:${pad2(nm)}`;
+}
+
+function timeToMins(hhmm) {
+  const [h, m] = String(hhmm || "00:00").split(":").map(Number);
+  return h * 60 + m;
+}
+
+function debounce(fn, delay = 180) {
+  let timer = null;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), delay);
+  };
+}
+
+// =========================================================
+// 1. 全台灣 16 縣市 111 間 World Gym 免費團課分店資料庫
+//    (分店清單參考 LionsKao/worldgym, MIT License)
+// =========================================================
+const TAIWAN_BRANCHES = {
+  "基隆市": ["基隆信義店"],
+  "台北市": [
+    "台北101店", "台北大安店", "台北南京店", "台北統領店", "台北光復店",
+    "台北民權東店", "台北民生店", "台北民生圓環店", "台北站前店", "台北西門店",
+    "台北公館店", "台北長春店", "台北大直店", "台北松仁店", "台北松隆店",
+    "台北士林店", "台北天母店", "台北天母德行店", "台北北投中和店",
+    "台北內湖店", "台北內湖福華店", "台北港墘店"
+  ],
+  "新北市": [
+    "新北三重店", "新北板橋雙十店", "新北板橋重慶店", "新北板橋府中店", "新北板橋中山店",
+    "新北新莊店", "新北北新莊店", "新北中和店", "新北景平店", "新北永和店",
+    "新北永和民權店", "新北新店店", "新北淡水店", "新北土城店", "新北土城海山店",
+    "新北林口店", "新北汐止店", "新北汐科店"
+  ],
+  "桃園市": [
+    "桃園復興店", "桃園大有店", "桃園國強店", "桃園藝文店", "桃園台茂店",
+    "桃園內壢店", "桃園中壢中原店", "桃園平鎮店", "桃園楊梅店", "桃園八德店"
+  ],
+  "新竹縣市": [
+    "新竹中華店", "新竹中正店", "新竹香山店", "新竹竹北店", "新竹竹北華興店", "新竹新豐店"
+  ],
+  "苗栗縣": ["苗栗頭份店", "苗栗竹南店", "苗栗中正店", "苗栗苑裡店"],
+  "台中市": [
+    "台中一中店", "台中學府店", "台中美村店", "台中崇德店", "台中東山店",
+    "台中西屯店", "台中黎明店", "台中烏日店", "台中豐原店", "台中大雅店",
+    "台中太平店", "台中沙鹿店", "台中清水店", "台中大甲店"
+  ],
+  "彰化縣": ["彰化和平店", "彰化員林店", "彰化鹿港店", "彰化溪湖店"],
+  "南投縣": ["南投草屯店"],
+  "雲林縣": ["雲林斗六店", "雲林虎尾店"],
+  "嘉義縣市": ["嘉義民族店", "嘉義興業店"],
+  "台南市": [
+    "台南FOCUS店", "台南樹林店", "台南西門店", "台南海安店", "台南中華東店",
+    "台南安平店", "台南安南店", "台南永康店", "台南永康永大店", "台南仁德店",
+    "台南善化店", "台南新營店"
+  ],
+  "高雄市": [
+    "高雄SOGO店", "高雄寶成店", "高雄中華店", "高雄大統和平店", "高雄左營店",
+    "高雄陽明店", "高雄鳳山中山店", "高雄鳳山五甲店", "高雄岡山店"
+  ],
+  "屏東縣": ["屏東自由店", "屏東潮州店"],
+  "宜蘭縣": ["宜蘭友愛店", "宜蘭羅東店"],
+  "花蓮縣": ["花蓮國聯店", "花蓮吉安店"]
+};
+
+const BASE_COURSE_NAMES = [
+  "GROOVE", "Body Combat", "Body Pump", "Body Balance", "Body Jam", "Body Attack", "Body Step",
+  "派對雙響炮", "間歇訓練", "燃脂訓練", "階梯有氧", "皮拉提斯", "哈達瑜伽", "和緩瑜伽",
+  "基礎瑜伽", "陰瑜伽", "流瑜伽", "瑜珈提斯", "伸展放鬆", "ZUMBA", "活力飛輪", "飛輪有氧",
+  "核心訓練", "肌力雕塑", "曲線雕塑", "拳擊有氧", "極限戰鬥", "有氧舞蹈", "熱力有氧",
+  "拉丁有氧", "流行舞蹈", "MV舞蹈", "TRX 懸吊", "肚皮舞"
+];
+
+let ACTIVE_COURSE_NAMES = [...BASE_COURSE_NAMES];
+
+const INSTRUCTORS = [
+  "Cindy", "Karen", "Wilson", "Asa", "恬恬", "Austin", "嘉圖", "小巴辣", "生蠔", "小雅",
+  "小賴", "Ken", "Mina", "阿哲", "Sunny", "Leo", "Vivi", "大宇", "Amber", "Eric"
+];
+
+const FROG_QUOTES = [
+  "從早課 07:30 到深夜 22:10，彩虹金蛙隨時陪你保持節奏",
+  "飛輪教室的間歇訓練與燃脂訓練，別忘了提前預約席次",
+  "跨館連上兩堂課前，先看我的課表轉場間隔更安心",
+  "高強度有氧之後排一堂和緩瑜伽，恢復速度會更快",
+  "記得補充水分與攜帶毛巾，保持最佳訓練狀態"
+];
+
+const LEVELS = [
+  { lv: 1, min: 0, title: "結晶蝌蚪", desc: "剛踏入團課世界的閃亮新星" },
+  { lv: 2, min: 3, title: "翠玉幼蛙", desc: "養成固定流汗習慣，結晶開始發光" },
+  { lv: 3, min: 8, title: "跨館跳蛙", desc: "熟練穿梭各分店課表的進階玩家" },
+  { lv: 4, min: 15, title: "金曜戰蛙", desc: "體能與節奏感雙雙滿點的硬核戰士" },
+  { lv: 5, min: 25, title: "虹鑽蛙王", desc: "雙眼綻放六色彩虹稜鏡的全台課表制霸者" }
+];
+
+// =========================================================
+// 2. 預覽課表資料生成器
+// =========================================================
+const SANCHONG_REAL_DATE = "2026-12-04";
+
+function getSanchongRealClasses(dateIso, weekday) {
+  const rows = [
+    { start_time: "07:30", end_time: "08:30", duration: 60, course_name: "GROOVE", instructor: "Cindy", room: "2F團體有氧教室", is_exclusive: true, need_booking: false, is_sub: false },
+    { start_time: "08:40", end_time: "09:40", duration: 60, course_name: "皮拉提斯", instructor: "Karen", room: "2F團體有氧教室", is_exclusive: false, need_booking: false, is_sub: false },
+    { start_time: "09:50", end_time: "10:40", duration: 50, course_name: "間歇訓練", instructor: "Karen", room: "1F飛輪教室", is_exclusive: false, need_booking: true, is_sub: false },
+    { start_time: "11:00", end_time: "12:00", duration: 60, course_name: "階梯有氧", instructor: "Karen", room: "2F團體有氧教室", is_exclusive: false, need_booking: false, is_sub: false },
+    { start_time: "12:10", end_time: "13:10", duration: 60, course_name: "Body Combat", instructor: "Wilson", room: "2F團體有氧教室", is_exclusive: false, need_booking: false, is_sub: false },
+    { start_time: "14:00", end_time: "15:00", duration: 60, course_name: "哈達瑜伽", instructor: "Asa", room: "2F團體有氧教室", is_exclusive: false, need_booking: false, is_sub: false },
+    { start_time: "15:10", end_time: "16:10", duration: 60, course_name: "派對雙響炮", instructor: "恬恬", room: "2F團體有氧教室", is_exclusive: false, need_booking: false, is_sub: false },
+    { start_time: "18:40", end_time: "19:30", duration: 50, course_name: "間歇訓練", instructor: "Austin", room: "1F飛輪教室", is_exclusive: false, need_booking: true, is_sub: false },
+    { start_time: "18:40", end_time: "19:40", duration: 60, course_name: "Body Balance", instructor: "嘉圖", room: "2F團體有氧教室", is_exclusive: false, need_booking: false, is_sub: true },
+    { start_time: "19:50", end_time: "20:40", duration: 50, course_name: "燃脂訓練", instructor: "嘉圖", room: "1F飛輪教室", is_exclusive: false, need_booking: true, is_sub: true },
+    { start_time: "19:50", end_time: "20:50", duration: 60, course_name: "Body Jam", instructor: "小巴辣", room: "2F團體有氧教室", is_exclusive: false, need_booking: false, is_sub: true },
+    { start_time: "21:00", end_time: "22:00", duration: 60, course_name: "Body Pump", instructor: "生蠔", room: "2F團體有氧教室", is_exclusive: false, need_booking: false, is_sub: false },
+    { start_time: "22:10", end_time: "23:10", duration: 60, course_name: "和緩瑜伽", instructor: "小雅", room: "2F團體有氧教室", is_exclusive: false, need_booking: false, is_sub: true }
+  ];
+  return rows.map((r, idx) => ({
+    id: `${dateIso}-新北三重店-${r.start_time.replace(":", "")}-${idx}`,
+    region: "新北市",
+    branch: "新北三重店",
+    date: dateIso,
+    weekday,
+    ...r
+  }));
+}
+
+function seededRand(seed) {
+  const x = Math.sin(seed) * 10000;
+  return x - Math.floor(x);
+}
+
+function generateSampleData() {
+  const list = [];
+  const mainRoomSlots = ["07:30", "08:40", "11:00", "12:10", "14:00", "15:10", "17:30", "18:40", "19:50", "21:00", "22:10"];
+  const spinRoomSlots = ["09:50", "18:40", "19:50"];
+  const spinCourses = ["間歇訓練", "燃脂訓練", "活力飛輪", "飛輪有氧"];
+  const mainCourses = BASE_COURSE_NAMES.filter((c) => !spinCourses.includes(c));
+  const exclusiveCourses = new Set(["GROOVE", "派對雙響炮", "極限戰鬥"]);
+  const calmCourses = new Set(["哈達瑜伽", "和緩瑜伽", "基礎瑜伽", "陰瑜伽", "流瑜伽", "皮拉提斯", "瑜珈提斯", "伸展放鬆"]);
+
+  let seed = 108;
+  Object.entries(TAIWAN_BRANCHES).forEach(([region, branches]) => {
+    branches.forEach((branch) => {
+      SEVEN_DAYS.forEach((day) => {
+        if (branch === "新北三重店" && day.iso === SANCHONG_REAL_DATE) {
+          list.push(...getSanchongRealClasses(day.iso, day.weekday));
+          return;
+        }
+
+        mainRoomSlots.forEach((start_time, sIdx) => {
+          if (seededRand(++seed) < 0.14) return;
+          const course_name = mainCourses[Math.floor(seededRand(++seed) * mainCourses.length)];
+          const instructor = INSTRUCTORS[Math.floor(seededRand(++seed) * INSTRUCTORS.length)];
+          const duration = 60;
+          const is_sub = seededRand(++seed) > 0.88;
+          const is_exclusive = exclusiveCourses.has(course_name);
+          const room = calmCourses.has(course_name) && seededRand(++seed) > 0.45 ? "2F靜態瑜伽教室" : "2F團體有氧教室";
+          list.push({
+            id: `${day.iso}-${branch}-${start_time.replace(":", "")}-m${sIdx}`,
+            region,
+            branch,
+            date: day.iso,
+            weekday: day.weekday,
+            start_time,
+            end_time: addMinutes(start_time, duration),
+            duration,
+            course_name,
+            room,
+            instructor,
+            is_exclusive,
+            need_booking: false,
+            is_sub
+          });
+        });
+
+        spinRoomSlots.forEach((start_time, sIdx) => {
+          if (seededRand(++seed) < 0.2) return;
+          const course_name = spinCourses[Math.floor(seededRand(++seed) * spinCourses.length)];
+          const instructor = INSTRUCTORS[Math.floor(seededRand(++seed) * INSTRUCTORS.length)];
+          const duration = 50;
+          const is_sub = seededRand(++seed) > 0.9;
+          list.push({
+            id: `${day.iso}-${branch}-${start_time.replace(":", "")}-s${sIdx}`,
+            region,
+            branch,
+            date: day.iso,
+            weekday: day.weekday,
+            start_time,
+            end_time: addMinutes(start_time, duration),
+            duration,
+            course_name,
+            room: "1F飛輪教室",
+            instructor,
+            is_exclusive: false,
+            need_booking: true,
+            is_sub
+          });
+        });
+      });
+    });
+  });
+  return list;
+}
+
+// =========================================================
+// 3. 狀態持久化與主題控制
+// =========================================================
+const LS_KEY = "bluefrog_fit_v3";
+const LEGACY_LS_KEY = "bluefrog_fit_v21";
+const CUSTOM_DATA_KEY = "bluefrog_fit_custom_classes_v3";
+const THEME_KEY = "bluefrog_fit_theme";
+
+const defaultState = {
+  selectedBranches: ["新北三重店"],
+  branchPresets: [
+    { name: "三重周邊", branches: ["新北三重店", "新北新莊店", "台北西門店"] }
+  ],
+  selectedCourses: [],
+  selectedDates: [SEVEN_DAYS[0].iso],
+  allDatesMode: false,
+  multiDateMode: false,
+  timeSlot: "all",
+  searchQuery: "",
+  savedIds: [],
+  completedRecords: [],
+  followedTeachers: ["Karen", "Wilson", "嘉圖"],
+  coursesExpanded: false
+};
+
+function structuredCloneSafe(obj) {
+  return JSON.parse(JSON.stringify(obj));
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(LS_KEY) || localStorage.getItem(LEGACY_LS_KEY);
+    if (!raw) return structuredCloneSafe(defaultState);
+    const parsed = JSON.parse(raw);
+    const merged = { ...structuredCloneSafe(defaultState), ...parsed };
+    if (Array.isArray(parsed.selectedDates) && parsed.selectedDates.length > 0) {
+      merged.selectedDates = parsed.selectedDates;
+    } else if (typeof parsed.selectedDate === "string") {
+      merged.selectedDates = [parsed.selectedDate];
+    }
+    if (!Array.isArray(merged.branchPresets)) merged.branchPresets = structuredCloneSafe(defaultState.branchPresets);
+    if (!Array.isArray(merged.selectedBranches)) merged.selectedBranches = ["新北三重店"];
+    if (!Array.isArray(merged.selectedCourses)) merged.selectedCourses = [];
+    if (!Array.isArray(merged.savedIds)) merged.savedIds = [];
+    if (!Array.isArray(merged.completedRecords)) merged.completedRecords = [];
+    if (!Array.isArray(merged.followedTeachers)) merged.followedTeachers = [];
+    return merged;
+  } catch {
+    return structuredCloneSafe(defaultState);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      selectedBranches: state.selectedBranches,
+      branchPresets: state.branchPresets,
+      selectedCourses: state.selectedCourses,
+      selectedDates: state.selectedDates,
+      allDatesMode: state.allDatesMode,
+      multiDateMode: state.multiDateMode,
+      savedIds: state.savedIds,
+      completedRecords: state.completedRecords,
+      followedTeachers: state.followedTeachers
+    }));
+  } catch {}
+}
+
+function applyTheme(theme) {
+  const mode = theme === "dark" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", mode);
+  try { localStorage.setItem(THEME_KEY, mode); } catch {}
+  const icon = document.getElementById("themeIcon");
+  if (icon) {
+    icon.innerHTML = mode === "dark"
+      ? `<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>`
+      : `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>`;
+  }
+}
+
+let state = loadState();
+let ALL_CLASSES = [];
+let ALL_CLASSES_MAP = new Map();
+let activeModalCounty = "新北市";
+let tempBranches = new Set(state.selectedBranches);
+let teacherOnlyFav = false;
+let lastPosterDataUrl = "";
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+// =========================================================
+// 4. 資料清洗、動態日期推導與初始化
+// =========================================================
+function sanitizeClassList(rawList) {
+  const out = [];
+  const seen = new Set();
+  rawList.forEach((raw, idx) => {
+    if (!raw || typeof raw !== "object") return;
+    const date = String(raw.date || "").trim();
+    const start_time = String(raw.start_time || "").trim();
+    const course_name = String(raw.course_name || "").trim();
+    const branch = String(raw.branch || "").trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(start_time) || !course_name || !branch) {
+      return;
+    }
+    const dateInfo = parseIsoDateInfo(date, TODAY_ISO);
+    if (!dateInfo) return;
+    const duration = Number(raw.duration) > 0 ? Number(raw.duration) : (String(raw.room || "").includes("飛輪") ? 50 : 60);
+    const end_time = /^\d{2}:\d{2}$/.test(String(raw.end_time || ""))
+      ? String(raw.end_time)
+      : addMinutes(start_time, duration);
+    const id = String(raw.id || `${date}-${branch}-${start_time.replace(":", "")}-${idx}`);
+    if (seen.has(id)) return;
+    seen.add(id);
+
+    out.push({
+      id,
+      region: String(raw.region || "其他").trim(),
+      branch,
+      date,
+      weekday: typeof raw.weekday === "number" ? raw.weekday : dateInfo.weekday,
+      start_time,
+      end_time,
+      duration,
+      course_name,
+      room: String(raw.room || "團體有氧教室").trim(),
+      instructor: String(raw.instructor || "待公告").trim(),
+      instructor_id: raw.instructor_id ? String(raw.instructor_id).trim() : "",
+      is_exclusive: Boolean(raw.is_exclusive),
+      need_booking: Boolean(raw.need_booking),
+      is_sub: Boolean(raw.is_sub)
+    });
+  });
+  return out;
+}
+
+function normalizeCourseKey(name) {
+  return String(name || "").toLowerCase().replace(/[\s\-_]+/g, "");
+}
+
+function syncDerivedFromData() {
+  ALL_CLASSES_MAP = new Map(ALL_CLASSES.map((c) => [c.id, c]));
+
+  const courseCounts = new Map();
+  const dateSet = new Set();
+  ALL_CLASSES.forEach((c) => {
+    if (c.course_name) {
+      courseCounts.set(c.course_name, (courseCounts.get(c.course_name) || 0) + 1);
+    }
+    if (c.date) dateSet.add(c.date);
+  });
+
+  // 以實際課表中出現的課程依開課堂數由多到少排序（完全避免大小寫／空格差異造成重複按鈕）
+  const sortedCourses = Array.from(courseCounts.entries())
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "zh-Hant"))
+    .map(([name]) => name);
+  ACTIVE_COURSE_NAMES = sortedCourses.length > 0 ? sortedCourses : [...BASE_COURSE_NAMES];
+
+  // 將舊版已選課程名自動對齊新資料中的實際寫法（例如 Body Combat → BODYCOMBAT）
+  const keyToActual = new Map(ACTIVE_COURSE_NAMES.map((n) => [normalizeCourseKey(n), n]));
+  state.selectedCourses = [...new Set(
+    state.selectedCourses
+      .map((c) => keyToActual.get(normalizeCourseKey(c)) || c)
+      .filter((c) => courseCounts.size === 0 || courseCounts.has(c))
+  )];
+
+  const sortedDates = Array.from(dateSet).sort();
+  AVAILABLE_DAYS = sortedDates.length > 0
+    ? sortedDates.map((iso) => parseIsoDateInfo(iso, TODAY_ISO)).filter(Boolean)
+    : [...SEVEN_DAYS];
+
+  const availIsoSet = new Set(AVAILABLE_DAYS.map((d) => d.iso));
+  const validDates = state.selectedDates.filter((d) => availIsoSet.has(d));
+  if (validDates.length === 0 && AVAILABLE_DAYS.length > 0) {
+    state.selectedDates = [availIsoSet.has(TODAY_ISO) ? TODAY_ISO : AVAILABLE_DAYS[0].iso];
+  } else {
+    state.selectedDates = validDates;
+  }
+}
+
+function updateCustomDataBanner(isCustom, count) {
+  const banner = document.getElementById("customDataBanner");
+  const text = document.getElementById("customDataText");
+  banner.classList.toggle("show", isCustom);
+  if (isCustom) {
+    text.textContent = `目前使用本機匯入課表（共 ${count} 堂）`;
+  }
+}
+
+async function initData(skipCustom = false) {
+  if (!skipCustom) {
+    try {
+      const savedCustom = localStorage.getItem(CUSTOM_DATA_KEY);
+      if (savedCustom) {
+        const parsed = sanitizeClassList(JSON.parse(savedCustom));
+        if (parsed.length > 0) {
+          ALL_CLASSES = parsed;
+          document.getElementById("dataSourceLabel").textContent = `自訂課表 · 共 ${parsed.length} 堂`;
+          updateCustomDataBanner(true, parsed.length);
+          afterDataReady();
+          return;
+        }
+      }
+    } catch {}
+  }
+
+  updateCustomDataBanner(false, 0);
+
+  try {
+    const res = await fetch("./classes.json", { cache: "no-store" });
+    if (res.ok) {
+      const data = sanitizeClassList(await res.json());
+      if (data.length > 0) {
+        ALL_CLASSES = data;
+        let label = `全台真實課表 · 共 ${data.length.toLocaleString()} 堂`;
+        try {
+          const metaRes = await fetch("./classes.meta.json", { cache: "no-store" });
+          if (metaRes.ok) {
+            const meta = await metaRes.json();
+            if (meta?.updated_at) {
+              const stamp = String(meta.updated_at).slice(5, 16).replace("T", " ");
+              label = `全台 ${meta.branches_succeeded || 111} 店課表 · ${stamp} 更新`;
+            }
+          }
+        } catch {}
+        document.getElementById("dataSourceLabel").textContent = label;
+        afterDataReady();
+        return;
+      }
+    }
+  } catch {}
+
+  ALL_CLASSES = generateSampleData();
+  document.getElementById("dataSourceLabel").textContent = "離線預覽課表（未偵測到 classes.json）";
+  afterDataReady();
+}
+
+function afterDataReady() {
+  syncDerivedFromData();
+  renderQuickPresets();
+  renderDateStrip();
+  renderBranchPreview();
+  renderCourseButtons();
+  renderScheduleList();
+  renderTeachers();
+  renderMySchedule();
+  renderFrogPage();
+  updateMyBadge();
+}
+
+// =========================================================
+// 5. 智慧搜尋解析器（支援中文連寫與跨分頁同步）
+// =========================================================
+function parseSmartQuery(raw) {
+  let text = String(raw || "").trim();
+  const parsed = { date: null, slot: null, onlySub: false, onlyBooking: false, onlyExclusive: false, keywords: [] };
+  if (!text) return parsed;
+
+  const consume = (regex, handler) => {
+    text = text.replace(regex, (...args) => {
+      handler(...args);
+      return " ";
+    });
+  };
+
+  consume(/今晚/g, () => { parsed.date = AVAILABLE_DAYS.some((d) => d.iso === TODAY_ISO) ? TODAY_ISO : AVAILABLE_DAYS[0]?.iso; parsed.slot = "evening"; });
+  consume(/今早/g, () => { parsed.date = AVAILABLE_DAYS.some((d) => d.iso === TODAY_ISO) ? TODAY_ISO : AVAILABLE_DAYS[0]?.iso; parsed.slot = "morning"; });
+  consume(/明晚/g, () => { parsed.date = SEVEN_DAYS[1]?.iso || null; parsed.slot = "evening"; });
+  consume(/明早/g, () => { parsed.date = SEVEN_DAYS[1]?.iso || null; parsed.slot = "morning"; });
+  consume(/今天|今日/g, () => { parsed.date = AVAILABLE_DAYS.some((d) => d.iso === TODAY_ISO) ? TODAY_ISO : AVAILABLE_DAYS[0]?.iso; });
+  consume(/明天|明日/g, () => { parsed.date = SEVEN_DAYS[1]?.iso || null; });
+  consume(/(?:週|周|星期)([日一二三四五六])/g, (_, dowChar) => {
+    const targetDow = WEEKDAYS.indexOf(dowChar);
+    const matchDay = AVAILABLE_DAYS.find((d) => d.weekday === targetDow);
+    if (matchDay) parsed.date = matchDay.iso;
+  });
+
+  consume(/早上|上午|早課/g, () => { parsed.slot = "morning"; });
+  consume(/下午|午間/g, () => { parsed.slot = "afternoon"; });
+  consume(/晚上|晚間|下班|晚課/g, () => { parsed.slot = "evening"; });
+  consume(/深夜|宵夜/g, () => { parsed.slot = "night"; });
+
+  consume(/代課|異動/g, () => { parsed.onlySub = true; });
+  consume(/需預約|預約/g, () => { parsed.onlyBooking = true; });
+  consume(/獨家/g, () => { parsed.onlyExclusive = true; });
+
+  const remaining = text.trim().split(/\s+/).filter(Boolean);
+  remaining.forEach((tok) => parsed.keywords.push(tok.toLowerCase()));
+  return parsed;
+}
+
+// =========================================================
+// 6. 渲染：找課表頁面
+// =========================================================
+function isSameBranchSet(a, b) {
+  if (a.length !== b.length) return false;
+  const setB = new Set(b);
+  return a.every((x) => setB.has(x));
+}
+
+function renderQuickPresets() {
+  const row = document.getElementById("quickPresetRow");
+  if (!state.branchPresets || state.branchPresets.length === 0) {
+    row.style.display = "none";
+    row.innerHTML = "";
+    return;
+  }
+  row.style.display = "flex";
+  row.innerHTML = state.branchPresets.map((p, idx) => {
+    const active = isSameBranchSet(state.selectedBranches, p.branches);
+    return `
+      <button class="chip preset-chip ${active ? "active" : ""}" data-apply-preset="${idx}">
+        ${SVG_STAR}
+        <span>${escapeHtml(p.name)}</span>
+        <span style="opacity:0.75;font-size:11px;">(${p.branches.length})</span>
+      </button>
+    `;
+  }).join("");
+
+  row.querySelectorAll("[data-apply-preset]").forEach((btn) => {
+    btn.onclick = () => {
+      const preset = state.branchPresets[Number(btn.dataset.applyPreset)];
+      if (!preset) return;
+      state.selectedBranches = [...preset.branches];
+      saveState();
+      renderQuickPresets();
+      renderBranchPreview();
+      renderScheduleList();
+      renderTeachers();
+      showToast(`已切換群組「${preset.name}」（${preset.branches.length} 店）`);
+    };
+  });
+}
+
+function renderDateStrip() {
+  const el = document.getElementById("dateStrip");
+  const labelText = document.getElementById("dateSelectionText");
+  const toggleBtn = document.getElementById("btnToggleMultiDate");
+
+  toggleBtn.textContent = state.multiDateMode ? "切回單日" : "多日複選";
+  if (state.allDatesMode) {
+    labelText.textContent = `全部日期（共 ${AVAILABLE_DAYS.length} 天）`;
+  } else if (state.multiDateMode) {
+    labelText.textContent = `多日複選中（已選 ${state.selectedDates.length} 天）`;
+  } else {
+    labelText.textContent = "選擇日期";
+  }
+
+  const allBtnHtml = `
+    <button class="date-btn all-days ${state.allDatesMode ? "active" : ""}" data-all-days="1">
+      <div class="dow">全部</div>
+      <div class="dom">${AVAILABLE_DAYS.length}天</div>
+    </button>
+  `;
+
+  const dayBtnsHtml = AVAILABLE_DAYS.map((d) => {
+    const active = !state.allDatesMode && state.selectedDates.includes(d.iso);
+    return `
+      <button class="date-btn ${active ? "active" : ""}" data-date="${escapeHtml(d.iso)}">
+        <div class="dow">${escapeHtml(d.label)}</div>
+        <div class="dom">${escapeHtml(d.dom)}</div>
+      </button>
+    `;
+  }).join("");
+
+  el.innerHTML = allBtnHtml + dayBtnsHtml;
+
+  const allBtn = el.querySelector("[data-all-days]");
+  if (allBtn) {
+    allBtn.onclick = () => {
+      state.allDatesMode = !state.allDatesMode;
+      if (!state.allDatesMode && state.selectedDates.length === 0 && AVAILABLE_DAYS.length > 0) {
+        state.selectedDates = [AVAILABLE_DAYS[0].iso];
+      }
+      saveState();
+      renderDateStrip();
+      renderScheduleList();
+    };
+  }
+
+  el.querySelectorAll("[data-date]").forEach((btn) => {
+    btn.onclick = () => {
+      const iso = btn.dataset.date;
+      state.allDatesMode = false;
+      if (state.multiDateMode) {
+        if (state.selectedDates.includes(iso)) {
+          if (state.selectedDates.length > 1) {
+            state.selectedDates = state.selectedDates.filter((x) => x !== iso);
+          } else {
+            showToast("至少需保留 1 個日期，或點左側「全部」");
+          }
+        } else {
+          state.selectedDates = [...state.selectedDates, iso].sort();
+        }
+      } else {
+        state.selectedDates = [iso];
+      }
+      saveState();
+      renderDateStrip();
+      renderScheduleList();
+    };
+  });
+}
+
+function renderBranchPreview() {
+  const count = state.selectedBranches.length;
+  document.getElementById("selectedBranchCount").textContent = count > 0 ? `${count} 店` : "全台";
+  const preview = count === 0
+    ? "全台 111 間分店"
+    : state.selectedBranches.slice(0, 4).join("、") + (count > 4 ? ` 等 ${count} 店` : "");
+  document.getElementById("selectedBranchesPreview").textContent = preview;
+}
+
+function renderCourseButtons() {
+  const grid = document.getElementById("courseBtnGrid");
+  const list = state.coursesExpanded ? ACTIVE_COURSE_NAMES : ACTIVE_COURSE_NAMES.slice(0, 12);
+  grid.innerHTML = list.map((name) => {
+    const active = state.selectedCourses.includes(name);
+    return `<button class="course-pill ${active ? "active" : ""}" data-course="${escapeHtml(name)}">${escapeHtml(name)}</button>`;
+  }).join("");
+
+  const cnt = state.selectedCourses.length;
+  document.getElementById("selectedCourseBadge").textContent = cnt > 0 ? `(${cnt})` : "";
+  document.getElementById("btnClearCourses").style.display = cnt > 0 ? "inline-block" : "none";
+  document.getElementById("btnToggleCourses").textContent = state.coursesExpanded
+    ? "收合清單"
+    : `展開全部 (${ACTIVE_COURSE_NAMES.length})`;
+
+  grid.querySelectorAll(".course-pill").forEach((btn) => {
+    btn.onclick = () => {
+      const c = btn.dataset.course;
+      if (state.selectedCourses.includes(c)) {
+        state.selectedCourses = state.selectedCourses.filter((x) => x !== c);
+      } else {
+        state.selectedCourses.push(c);
+      }
+      saveState();
+      renderCourseButtons();
+      renderScheduleList();
+    };
+  });
+}
+
+function matchTimeSlot(startTime, slot) {
+  if (slot === "all") return true;
+  const hour = parseInt(String(startTime || "0").split(":")[0], 10);
+  if (slot === "morning") return hour < 12;
+  if (slot === "afternoon") return hour >= 12 && hour < 18;
+  if (slot === "evening") return hour >= 18 && hour < 21;
+  if (slot === "night") return hour >= 21;
+  return true;
+}
+
+function renderScheduleList() {
+  const smart = parseSmartQuery(state.searchQuery);
+  const activeSlot = smart.slot || state.timeSlot;
+  const activeDateSet = smart.date
+    ? new Set([smart.date])
+    : (state.allDatesMode ? null : new Set(state.selectedDates));
+  const showDateInCard = !smart.date && (state.allDatesMode || state.selectedDates.length > 1);
+
+  const hints = [];
+  if (smart.date) hints.push(`日期 ${smart.date.slice(5)}`);
+  if (smart.slot) hints.push({ morning: "早課", afternoon: "午間", evening: "晚課", night: "深夜" }[smart.slot]);
+  if (smart.onlySub) hints.push("僅看代課");
+  if (smart.onlyBooking) hints.push("需預約");
+  if (smart.onlyExclusive) hints.push("獨家課");
+  document.getElementById("smartHint").textContent = hints.length ? `已套用：${hints.join(" · ")}` : "";
+
+  const branchSet = state.selectedBranches.length > 0 ? new Set(state.selectedBranches) : null;
+  const courseSet = state.selectedCourses.length > 0 ? new Set(state.selectedCourses) : null;
+
+  const filtered = ALL_CLASSES.filter((c) => {
+    if (activeDateSet && !activeDateSet.has(c.date)) return false;
+    if (branchSet && !branchSet.has(c.branch)) return false;
+    if (courseSet && !courseSet.has(c.course_name)) return false;
+    if (!matchTimeSlot(c.start_time, activeSlot)) return false;
+    if (smart.onlySub && !c.is_sub) return false;
+    if (smart.onlyBooking && !c.need_booking) return false;
+    if (smart.onlyExclusive && !c.is_exclusive) return false;
+    if (smart.keywords.length > 0) {
+      const hay = `${c.region} ${c.branch} ${c.course_name} ${c.instructor} ${c.room}`.toLowerCase();
+      const compactHay = hay.replace(/[\s\-_]+/g, "");
+      if (!smart.keywords.every((k) => hay.includes(k) || compactHay.includes(k.replace(/[\s\-_]+/g, "")))) return false;
+    }
+    return true;
+  }).sort((a, b) =>
+    a.date.localeCompare(b.date) ||
+    a.start_time.localeCompare(b.start_time) ||
+    a.branch.localeCompare(b.branch)
+  );
+
+  const cap = 150;
+  document.getElementById("resultSummary").innerHTML = filtered.length > cap
+    ? `共找到 <strong>${filtered.length}</strong> 堂課（顯示前 ${cap} 堂）`
+    : `共找到 <strong>${filtered.length}</strong> 堂課`;
+
+  const container = document.getElementById("classListContainer");
+  if (filtered.length === 0) {
+    container.innerHTML = `
+      <div class="empty-box" style="grid-column:1/-1;">
+        <div class="empty-icon">${SVG_CAL}</div>
+        <div style="font-weight:800;color:var(--ink);">這組篩選條件目前沒有課程</div>
+        <div style="font-size:12px;margin-top:6px;">試著放寬時段、切換全部日期、多選分店或清除課程條件</div>
+      </div>
+    `;
+    return;
+  }
+
+  const savedSet = new Set(state.savedIds);
+  container.innerHTML = filtered.slice(0, cap).map((c) => {
+    const saved = savedSet.has(c.id);
+    const dateBadge = showDateInCard
+      ? `<div class="t-date">${escapeHtml(c.date.slice(5))} 週${WEEKDAYS[c.weekday] || ""}</div>`
+      : "";
+    return `
+      <div class="class-card ${c.need_booking ? "is-booking" : ""}">
+        <div class="class-time">
+          ${dateBadge}
+          <div class="t-start">${escapeHtml(c.start_time)}</div>
+          <div class="t-end">${escapeHtml(c.end_time)}</div>
+        </div>
+        <div class="class-info">
+          <div class="class-name">
+            <span>${escapeHtml(c.course_name)}</span>
+            ${c.is_exclusive ? `<span class="badge badge-exclusive">獨家</span>` : ""}
+            ${c.need_booking ? `<span class="badge badge-booking">預約</span>` : ""}
+          </div>
+          <div class="class-meta">
+            <span class="meta-item">${SVG_PIN}<span>${escapeHtml(c.branch)}</span></span>
+            <span class="meta-item">${SVG_ROOM}<span>${escapeHtml(c.room)}</span></span>
+            <span class="meta-item">${SVG_USER}<span>${escapeHtml(c.instructor)}${c.is_sub ? `<span class="badge badge-sub">代</span>` : ""}</span></span>
+          </div>
+        </div>
+        <div class="class-actions">
+          <button class="btn-add ${saved ? "saved" : ""}" data-id="${escapeHtml(c.id)}">
+            ${saved ? `${SVG_CHECK}<span>已排課</span>` : `${SVG_PLUS}<span>排課</span>`}
+          </button>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  container.querySelectorAll(".btn-add").forEach((btn) => {
+    btn.onclick = () => toggleSaveClass(btn.dataset.id);
+  });
+}
+
+function getValidSavedClasses() {
+  const seen = new Set();
+  const list = [];
+  for (const id of state.savedIds) {
+    if (seen.has(id)) continue;
+    const cls = ALL_CLASSES_MAP.get(id);
+    if (cls) {
+      seen.add(id);
+      list.push(cls);
+    }
+  }
+  return list.sort((a, b) => a.date.localeCompare(b.date) || a.start_time.localeCompare(b.start_time));
+}
+
+function toggleSaveClass(id) {
+  if (state.savedIds.includes(id)) {
+    state.savedIds = state.savedIds.filter((x) => x !== id);
+    showToast("已從我的課表移除");
+  } else {
+    state.savedIds.push(id);
+    showToast("已加入我的課表");
+  }
+  saveState();
+  renderScheduleList();
+  renderTeachers();
+  renderMySchedule();
+  updateMyBadge();
+}
+
+function updateMyBadge() {
+  const validCount = getValidSavedClasses().length;
+  const b = document.getElementById("myBadge");
+  b.textContent = validCount;
+  b.classList.toggle("show", validCount > 0);
+}
+
+// =========================================================
+// 7. 縣市 + 分店底部抽屜多選器 + 常用群組管理
+// =========================================================
+function openBranchModal() {
+  tempBranches = new Set(state.selectedBranches);
+  renderBranchModal();
+  document.getElementById("branchModal").classList.add("open");
+}
+
+function renderModalPresets() {
+  const container = document.getElementById("modalPresetList");
+  if (!state.branchPresets || state.branchPresets.length === 0) {
+    container.innerHTML = `<span style="font-size:11.5px;color:var(--muted);">尚無收藏群組，勾選分店後輸入名稱即可儲存</span>`;
+    return;
+  }
+  container.innerHTML = state.branchPresets.map((p, idx) => `
+    <span class="chip preset-chip" style="padding-right:6px;">
+      <span data-load-preset="${idx}">${escapeHtml(p.name)} (${p.branches.length})</span>
+      <button type="button" data-del-preset="${idx}" aria-label="刪除群組" style="border:none;background:none;color:currentColor;opacity:0.75;font-weight:900;padding:0 3px;">×</button>
+    </span>
+  `).join("");
+
+  container.querySelectorAll("[data-load-preset]").forEach((el) => {
+    el.onclick = () => {
+      const p = state.branchPresets[Number(el.dataset.loadPreset)];
+      if (!p) return;
+      tempBranches = new Set(p.branches);
+      renderBranchModal();
+      showToast(`已載入群組「${p.name}」`);
+    };
+  });
+
+  container.querySelectorAll("[data-del-preset]").forEach((btn) => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const idx = Number(btn.dataset.delPreset);
+      const removed = state.branchPresets.splice(idx, 1)[0];
+      saveState();
+      renderModalPresets();
+      renderQuickPresets();
+      if (removed) showToast(`已刪除群組「${removed.name}」`);
+    };
+  });
+}
+
+function renderBranchModal() {
+  renderModalPresets();
+
+  const countyCol = document.getElementById("countyCol");
+  countyCol.innerHTML = Object.entries(TAIWAN_BRANCHES).map(([county, branches]) => {
+    const selCnt = branches.filter((b) => tempBranches.has(b)).length;
+    return `
+      <button class="county-item ${county === activeModalCounty ? "active" : ""}" data-county="${escapeHtml(county)}">
+        <span>${escapeHtml(county)}</span>
+        ${selCnt > 0 ? `<span class="county-dot">${selCnt}</span>` : ""}
+      </button>
+    `;
+  }).join("");
+
+  countyCol.querySelectorAll(".county-item").forEach((btn) => {
+    btn.onclick = () => {
+      activeModalCounty = btn.dataset.county;
+      renderBranchModal();
+    };
+  });
+
+  const branches = TAIWAN_BRANCHES[activeModalCounty] || [];
+  const allChecked = branches.length > 0 && branches.every((b) => tempBranches.has(b));
+  const branchCol = document.getElementById("branchCol");
+  branchCol.innerHTML = `
+    <div class="branch-col-top">
+      <strong style="font-size:13.5px;color:var(--ink);">${escapeHtml(activeModalCounty)}（${branches.length} 店）</strong>
+      <button class="text-btn" id="btnToggleCountyAll">${allChecked ? "取消全選" : "全選本縣市"}</button>
+    </div>
+    ${branches.map((b) => {
+      const checked = tempBranches.has(b);
+      return `
+        <div class="branch-check ${checked ? "checked" : ""}" data-branch="${escapeHtml(b)}">
+          <span>${escapeHtml(b)}</span>
+          <span>${checked ? SVG_CHECK : ""}</span>
+        </div>
+      `;
+    }).join("")}
+  `;
+
+  document.getElementById("btnToggleCountyAll").onclick = () => {
+    if (allChecked) branches.forEach((b) => tempBranches.delete(b));
+    else branches.forEach((b) => tempBranches.add(b));
+    renderBranchModal();
+  };
+
+  branchCol.querySelectorAll(".branch-check").forEach((el) => {
+    el.onclick = () => {
+      const b = el.dataset.branch;
+      if (tempBranches.has(b)) tempBranches.delete(b);
+      else tempBranches.add(b);
+      renderBranchModal();
+    };
+  });
+}
+
+// =========================================================
+// 8. 渲染：找老師頁面
+// =========================================================
+function renderTeachers() {
+  const smart = parseSmartQuery(state.searchQuery);
+  const map = new Map();
+  ALL_CLASSES.forEach((c) => {
+    if (smart.date && c.date !== smart.date) return;
+    if (smart.slot && !matchTimeSlot(c.start_time, smart.slot)) return;
+    if (smart.onlySub && !c.is_sub) return;
+    if (smart.onlyBooking && !c.need_booking) return;
+    if (smart.onlyExclusive && !c.is_exclusive) return;
+    const key = c.instructor;
+    if (!map.has(key)) map.set(key, []);
+    map.get(key).push(c);
+  });
+
+  let teachers = Array.from(map.entries()).map(([name, classes]) => {
+    const branches = [...new Set(classes.map((c) => c.branch))];
+    const courses = [...new Set(classes.map((c) => c.course_name))];
+    return { name, classes, branches, courses, followed: state.followedTeachers.includes(name) };
+  });
+
+  if (teacherOnlyFav) teachers = teachers.filter((t) => t.followed);
+  if (smart.keywords.length > 0) {
+    teachers = teachers.filter((t) => {
+      const hay = `${t.name} ${t.courses.join(" ")} ${t.branches.join(" ")}`.toLowerCase();
+      const compactHay = hay.replace(/[\s\-_]+/g, "");
+      return smart.keywords.every((k) => hay.includes(k) || compactHay.includes(k.replace(/[\s\-_]+/g, "")));
+    });
+  }
+  teachers.sort((a, b) => Number(b.followed) - Number(a.followed) || b.classes.length - a.classes.length);
+
+  const container = document.getElementById("teacherListContainer");
+  if (teachers.length === 0) {
+    container.innerHTML = `
+      <div class="empty-box" style="grid-column:1/-1;">
+        <div class="empty-icon">${SVG_USER}</div>
+        <div style="font-weight:800;color:var(--ink);">找不到符合條件的老師</div>
+      </div>
+    `;
+    return;
+  }
+
+  const savedSet = new Set(state.savedIds);
+  const branchSet = state.selectedBranches.length > 0 ? new Set(state.selectedBranches) : null;
+
+  container.innerHTML = teachers.map((t, idx) => {
+    const prefClasses = branchSet ? t.classes.filter((c) => branchSet.has(c.branch)) : t.classes;
+    const displayClasses = (prefClasses.length > 0 ? prefClasses : t.classes)
+      .sort((a, b) => a.date.localeCompare(b.date) || a.start_time.localeCompare(b.start_time))
+      .slice(0, 12);
+
+    return `
+      <div class="teacher-card">
+        <div class="teacher-top" data-toggle-idx="${idx}">
+          <div class="teacher-avatar">${escapeHtml(t.name.slice(0, 1))}</div>
+          <div class="teacher-main">
+            <div class="teacher-name">${escapeHtml(t.name)}</div>
+            <div class="teacher-sub">${t.classes.length} 堂 · 跨 ${t.branches.length} 店 · ${escapeHtml(t.courses.slice(0, 3).join(" / "))}</div>
+          </div>
+          <button class="btn-follow ${t.followed ? "following" : ""}" data-follow="${escapeHtml(t.name)}">
+            ${t.followed ? "已關注" : "+ 關注"}
+          </button>
+        </div>
+        <div class="teacher-schedule" id="ts-idx-${idx}">
+          ${displayClasses.map((c) => {
+            const saved = savedSet.has(c.id);
+            return `
+              <div class="mini-row">
+                <div>
+                  <strong style="font-variant-numeric:tabular-nums;">${escapeHtml(c.date.slice(5))} ${escapeHtml(c.start_time)}–${escapeHtml(c.end_time)}</strong> · ${escapeHtml(c.course_name)}
+                  ${c.need_booking ? `<span class="badge badge-booking">預約</span>` : ""}
+                  ${c.is_sub ? `<span class="badge badge-sub">代</span>` : ""}
+                  <br/><span style="color:var(--muted);font-size:11.5px;">${escapeHtml(c.branch)} · ${escapeHtml(c.room)}</span>
+                </div>
+                <button class="btn-sm ${saved ? "primary" : ""}" data-id="${escapeHtml(c.id)}">${saved ? "已排" : "+ 排課"}</button>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  container.querySelectorAll("[data-toggle-idx]").forEach((el) => {
+    el.onclick = (e) => {
+      if (e.target.closest("[data-follow]")) return;
+      const box = document.getElementById(`ts-idx-${el.dataset.toggleIdx}`);
+      if (box) box.classList.toggle("open");
+    };
+  });
+
+  container.querySelectorAll("[data-follow]").forEach((btn) => {
+    btn.onclick = () => {
+      const name = btn.dataset.follow;
+      if (state.followedTeachers.includes(name)) {
+        state.followedTeachers = state.followedTeachers.filter((x) => x !== name);
+      } else {
+        state.followedTeachers.push(name);
+      }
+      saveState();
+      renderTeachers();
+    };
+  });
+
+  container.querySelectorAll(".mini-row .btn-sm").forEach((btn) => {
+    btn.onclick = () => toggleSaveClass(btn.dataset.id);
+  });
+}
+
+// =========================================================
+// 9. 渲染：我的課表（衝堂偵測、標準 ICS、金蛙專業分享圖）
+// =========================================================
+function renderMySchedule() {
+  const container = document.getElementById("myScheduleContainer");
+  const myClasses = getValidSavedClasses();
+
+  if (myClasses.length === 0) {
+    container.innerHTML = `
+      <div class="empty-box">
+        <div class="empty-icon">${SVG_CAL}</div>
+        <div style="font-weight:800;color:var(--ink);">尚未加入任何課程</div>
+        <div style="font-size:12px;margin-top:6px;">到「找課表」點選「排課」，即可檢查衝突、產生課表圖與匯出行事曆</div>
+      </div>
+    `;
+    return;
+  }
+
+  let html = "";
+  myClasses.forEach((c, idx) => {
+    const isDone = state.completedRecords.some((r) => r.id === c.id);
+    if (idx > 0) {
+      const prev = myClasses[idx - 1];
+      if (prev.date === c.date) {
+        const prevEnd = timeToMins(prev.end_time) > timeToMins(prev.start_time)
+          ? timeToMins(prev.end_time)
+          : timeToMins(prev.start_time) + (prev.duration || 60);
+        const gap = timeToMins(c.start_time) - prevEnd;
+        const sameBranch = prev.branch === c.branch;
+
+        if (gap < 0) {
+          const overlap = Math.abs(gap);
+          const scopeText = sameBranch ? "同館雙教室重疊" : `跨館重疊（${escapeHtml(prev.branch)} → ${escapeHtml(c.branch)}）`;
+          html += `<div class="conflict-alert">${SVG_ALERT}<span><strong>時段重疊衝突：</strong>${scopeText}，重疊 ${overlap} 分鐘，請調整其中一堂</span></div>`;
+        } else if (sameBranch && gap === 0) {
+          html += `<div class="info-alert">${SVG_CLOCK}<span><strong>同館無縫連課：</strong>兩堂間隔 0 分鐘，下課請直接更換教室</span></div>`;
+        } else if (!sameBranch && gap < 20) {
+          html += `<div class="conflict-alert">${SVG_ALERT}<span><strong>跨館時間過緊：</strong>僅間隔 ${gap} 分鐘，從 ${escapeHtml(prev.branch)} → ${escapeHtml(c.branch)} 恐來不及轉場</span></div>`;
+        } else if (!sameBranch && gap <= 120) {
+          html += `<div class="transit-alert">${SVG_CLOCK}<span><strong>跨館轉場提醒：</strong>兩堂間隔 ${gap} 分鐘，從 ${escapeHtml(prev.branch)} → ${escapeHtml(c.branch)} 請預留交通時間</span></div>`;
+        }
+      }
+    }
+
+    html += `
+      <div class="class-card ${c.need_booking ? "is-booking" : ""}" style="display:block;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="class-time">
+            <div class="t-date">${escapeHtml(c.date.slice(5))} 週${WEEKDAYS[c.weekday] || ""}</div>
+            <div class="t-start">${escapeHtml(c.start_time)}</div>
+            <div class="t-end">${escapeHtml(c.end_time)}</div>
+          </div>
+          <div class="class-info">
+            <div class="class-name">
+              <span>${escapeHtml(c.course_name)}</span>
+              ${c.is_exclusive ? `<span class="badge badge-exclusive">獨家</span>` : ""}
+              ${c.need_booking ? `<span class="badge badge-booking">預約</span>` : ""}
+            </div>
+            <div class="class-meta">
+              <span class="meta-item">${SVG_PIN}<span>${escapeHtml(c.branch)}</span></span>
+              <span class="meta-item">${SVG_ROOM}<span>${escapeHtml(c.room)}</span></span>
+              <span class="meta-item">${SVG_USER}<span>${escapeHtml(c.instructor)}${c.is_sub ? `<span class="badge badge-sub">代</span>` : ""}</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="my-actions-row">
+          <button class="btn-sm ${isDone ? "done" : "primary"}" data-checkin="${escapeHtml(c.id)}">
+            ${isDone ? `${SVG_CHECK}<span>已完課</span>` : `<span>打卡完課</span>`}
+          </button>
+          <button class="btn-sm" data-ics="${escapeHtml(c.id)}">${SVG_CAL}<span>加到行事曆</span></button>
+          <button class="btn-sm danger" data-remove="${escapeHtml(c.id)}">移除</button>
+        </div>
+      </div>
+    `;
+  });
+
+  container.innerHTML = html;
+
+  container.querySelectorAll("[data-checkin]").forEach((btn) => {
+    btn.onclick = () => {
+      const id = btn.dataset.checkin;
+      const cls = ALL_CLASSES_MAP.get(id);
+      if (!cls) return;
+      const exists = state.completedRecords.some((r) => r.id === id);
+      if (exists) {
+        state.completedRecords = state.completedRecords.filter((r) => r.id !== id);
+        showToast("已取消完課打卡");
+      } else {
+        state.completedRecords.push({ id: cls.id, branch: cls.branch, course_name: cls.course_name, date: cls.date });
+        showToast("完課打卡成功，結晶累積 +1");
+      }
+      saveState();
+      renderMySchedule();
+      renderFrogPage();
+    };
+  });
+
+  container.querySelectorAll("[data-ics]").forEach((btn) => {
+    btn.onclick = () => {
+      const cls = ALL_CLASSES_MAP.get(btn.dataset.ics);
+      if (cls) downloadICS([cls], `${cls.course_name}-${cls.date}.ics`);
+    };
+  });
+
+  container.querySelectorAll("[data-remove]").forEach((btn) => {
+    btn.onclick = () => toggleSaveClass(btn.dataset.remove);
+  });
+}
+
+function downloadICS(classes, filename) {
+  if (!classes.length) { showToast("目前沒有可匯出的課程"); return; }
+  const now = new Date();
+  const dtstamp = `${now.getUTCFullYear()}${pad2(now.getUTCMonth() + 1)}${pad2(now.getUTCDate())}T${pad2(now.getUTCHours())}${pad2(now.getUTCMinutes())}${pad2(now.getUTCSeconds())}Z`;
+
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//BlueFrog Fit//TW v3.1//ZH",
+    "CALSCALE:GREGORIAN",
+    "X-WR-TIMEZONE:Asia/Taipei",
+    "BEGIN:VTIMEZONE",
+    "TZID:Asia/Taipei",
+    "X-LIC-LOCATION:Asia/Taipei",
+    "BEGIN:STANDARD",
+    "TZOFFSETFROM:+0800",
+    "TZOFFSETTO:+0800",
+    "TZNAME:CST",
+    "DTSTART:19700101T000000",
+    "END:STANDARD",
+    "END:VTIMEZONE"
+  ];
+
+  classes.forEach((c) => {
+    const [y, m, d] = c.date.split("-").map(Number);
+    const [hh, mm] = c.start_time.split(":").map(Number);
+    const startUtc = Date.UTC(y, m - 1, d, hh, mm);
+    const endUtc = startUtc + (c.duration || 60) * 60000;
+    const fmtUtcAsLocal = (ms) => {
+      const dt = new Date(ms);
+      return `${dt.getUTCFullYear()}${pad2(dt.getUTCMonth() + 1)}${pad2(dt.getUTCDate())}T${pad2(dt.getUTCHours())}${pad2(dt.getUTCMinutes())}00`;
+    };
+    const safeUid = `${String(c.id).replace(/[^A-Za-z0-9._-]/g, "_")}@bluefrog-fit`;
+    const desc = `由藍鑽蛙課表匯出｜老師：${c.instructor}${c.is_sub ? "（代課）" : ""}${c.need_booking ? "｜需提前預約" : ""}`;
+    lines.push(
+      "BEGIN:VEVENT",
+      `UID:${safeUid}`,
+      `DTSTAMP:${dtstamp}`,
+      `DTSTART;TZID=Asia/Taipei:${fmtUtcAsLocal(startUtc)}`,
+      `DTEND;TZID=Asia/Taipei:${fmtUtcAsLocal(endUtc)}`,
+      `SUMMARY:${escapeIcsText(`${c.course_name} (${c.instructor})`)}`,
+      `LOCATION:${escapeIcsText(`World Gym ${c.branch} ${c.room}`)}`,
+      `DESCRIPTION:${escapeIcsText(desc)}`,
+      "END:VEVENT"
+    );
+  });
+
+  lines.push("END:VCALENDAR");
+  const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast("已匯出標準 .ics 行事曆檔");
+}
+
+function loadImageSafe(src) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+
+async function generateSchedulePoster(classes) {
+  if (!classes.length) {
+    showToast("請先排入至少 1 堂課程再產生課表圖");
+    return;
+  }
+  const avatarImg = await loadImageSafe("/frog-avatar.jpg");
+  const scale = 2;
+  const width = 440;
+  const headerH = 114;
+  const rowH = 74;
+  const footerH = 48;
+  const maxItems = Math.min(classes.length, 16);
+  const height = headerH + maxItems * rowH + footerH + 24;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width * scale;
+  canvas.height = height * scale;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(scale, scale);
+
+  const drawRoundRect = (x, y, w, h, r) => {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  };
+
+  // 背景
+  ctx.fillStyle = "#f3f6f5";
+  ctx.fillRect(0, 0, width, height);
+
+  // 頂部深墨青綠橫幅
+  const grad = ctx.createLinearGradient(0, 0, width, headerH);
+  grad.addColorStop(0, "#062121");
+  grad.addColorStop(0.6, "#0b3a3a");
+  grad.addColorStop(1, "#11524e");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, width, headerH);
+
+  // 六色彩虹稜鏡底條
+  const prism = ctx.createLinearGradient(0, 0, width, 0);
+  prism.addColorStop(0, "#ef4444");
+  prism.addColorStop(0.2, "#f97316");
+  prism.addColorStop(0.4, "#eab308");
+  prism.addColorStop(0.6, "#22c55e");
+  prism.addColorStop(0.8, "#3b82f6");
+  prism.addColorStop(1, "#a855f7");
+  ctx.fillStyle = prism;
+  ctx.fillRect(0, headerH - 3, width, 3);
+
+  // 繪製金蛙品牌圓角頭像
+  let textStartX = 22;
+  if (avatarImg) {
+    drawRoundRect(20, 24, 62, 62, 16);
+    ctx.fillStyle = prism;
+    ctx.fill();
+    ctx.save();
+    drawRoundRect(22, 26, 58, 58, 14);
+    ctx.clip();
+    ctx.drawImage(avatarImg, 22, 26, 58, 58);
+    ctx.restore();
+    textStartX = 96;
+  }
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 21px -apple-system, 'PingFang TC', 'Noto Sans TC', sans-serif";
+  ctx.fillText("藍鑽蛙我的課表", textStartX, 49);
+
+  ctx.fillStyle = "#fde68a";
+  ctx.font = "700 12.5px -apple-system, 'PingFang TC', 'Noto Sans TC', sans-serif";
+  const dates = [...new Set(classes.map((c) => c.date.slice(5)))];
+  const rangeLabel = dates.length > 1 ? `${dates[0]} ～ ${dates[dates.length - 1]}` : dates[0];
+  ctx.fillText(`共 ${classes.length} 堂課 · ${rangeLabel}`, textStartX, 72);
+
+  ctx.fillStyle = "rgba(226, 240, 238, 0.8)";
+  ctx.font = "600 11px -apple-system, 'PingFang TC', 'Noto Sans TC', sans-serif";
+  ctx.fillText("BlueFrog Fit · 全台 16 縣市跨館有氧課表", textStartX, 92);
+
+  classes.slice(0, maxItems).forEach((c, idx) => {
+    const y = headerH + 14 + idx * rowH;
+    drawRoundRect(16, y, width - 32, rowH - 10, 12);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+    ctx.strokeStyle = "#dce6e4";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = c.need_booking ? "#d97706" : "#0f766e";
+    drawRoundRect(16, y, 4.5, rowH - 10, 3);
+    ctx.fill();
+
+    ctx.fillStyle = "#0f766e";
+    ctx.font = "800 10.5px -apple-system, 'PingFang TC', sans-serif";
+    ctx.fillText(`${c.date.slice(5)} 週${WEEKDAYS[c.weekday] || ""}`, 29, y + 20);
+    ctx.fillStyle = "#0d1f1f";
+    ctx.font = "900 16px -apple-system, 'PingFang TC', sans-serif";
+    ctx.fillText(c.start_time, 29, y + 40);
+    ctx.fillStyle = "#607777";
+    ctx.font = "600 10.5px -apple-system, 'PingFang TC', sans-serif";
+    ctx.fillText(c.end_time, 29, y + 55);
+
+    ctx.beginPath();
+    ctx.moveTo(104, y + 10);
+    ctx.lineTo(104, y + rowH - 20);
+    ctx.strokeStyle = "#dce6e4";
+    ctx.stroke();
+
+    const flags = [c.is_exclusive ? "[獨家]" : "", c.need_booking ? "[預約]" : "", c.is_sub ? "[代]" : ""].filter(Boolean).join(" ");
+    ctx.fillStyle = "#0d1f1f";
+    ctx.font = "800 14.5px -apple-system, 'PingFang TC', sans-serif";
+    ctx.fillText(`${c.course_name} ${flags}`.trim().slice(0, 22), 116, y + 28);
+
+    ctx.fillStyle = "#607777";
+    ctx.font = "600 11.5px -apple-system, 'PingFang TC', sans-serif";
+    ctx.fillText(`${c.branch} · ${c.room}`.slice(0, 28), 116, y + 49);
+
+    ctx.fillStyle = "#0f766e";
+    ctx.font = "700 11.5px -apple-system, 'PingFang TC', sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(c.instructor, width - 26, y + 28);
+    ctx.textAlign = "left";
+  });
+
+  ctx.fillStyle = "#607777";
+  ctx.font = "600 11px -apple-system, 'PingFang TC', sans-serif";
+  ctx.textAlign = "center";
+  const footerNote = classes.length > maxItems
+    ? `尚有 ${classes.length - maxItems} 堂未列出 · 實際開課請以官方 App 公告為準`
+    : "實際開課、預約與代課異動請以官方 App 公告為準";
+  ctx.fillText(footerNote, width / 2, height - 18);
+  ctx.textAlign = "left";
+
+  lastPosterDataUrl = canvas.toDataURL("image/png");
+  document.getElementById("posterImg").src = lastPosterDataUrl;
+  const shareBtn = document.getElementById("btnNativeSharePoster");
+  shareBtn.style.display = (navigator.share && navigator.canShare) ? "inline-block" : "none";
+  document.getElementById("posterModal").classList.add("open");
+}
+
+// =========================================================
+// 10. 藍鑽蛙結晶養成（整合款式 1 完整山巔祥雲主視覺）
+// =========================================================
+function renderFrogPage() {
+  const doneCount = state.completedRecords.length;
+  const branchCount = new Set(state.completedRecords.map((r) => r.branch)).size;
+  const courseCount = new Set(state.completedRecords.map((r) => r.course_name)).size;
+
+  let current = LEVELS[0], next = LEVELS[1];
+  for (let i = 0; i < LEVELS.length; i++) {
+    if (doneCount >= LEVELS[i].min) { current = LEVELS[i]; next = LEVELS[i + 1] || null; }
+  }
+
+  const mascot = document.getElementById("frogMascot");
+  mascot.className = `frog-portrait-frame lv-${current.lv}`;
+  document.getElementById("frogLvRibbon").textContent = `LV.${current.lv}`;
+  document.getElementById("frogLevelPill").textContent = `Lv.${current.lv} ${current.title}`;
+  document.getElementById("statDoneCount").textContent = doneCount;
+  document.getElementById("statBranchCount").textContent = branchCount;
+  document.getElementById("statCourseCount").textContent = courseCount;
+
+  if (next) {
+    const pct = Math.min(100, Math.round(((doneCount - current.min) / (next.min - current.min)) * 100));
+    document.getElementById("frogProgressFill").style.width = `${Math.max(8, pct)}%`;
+    document.getElementById("frogNextHint").textContent = `再完課 ${next.min - doneCount} 堂即可進化為「${next.title}」`;
+  } else {
+    document.getElementById("frogProgressFill").style.width = "100%";
+    document.getElementById("frogNextHint").textContent = "已達最高「虹鑽蛙王」境界";
+  }
+
+  document.getElementById("milestoneList").innerHTML = LEVELS.map((l) => {
+    const unlocked = doneCount >= l.min;
+    return `
+      <div class="milestone-row ${unlocked ? "unlocked" : ""}" style="opacity:${unlocked ? 1 : 0.55};">
+        <span class="milestone-dot"></span>
+        <div>
+          <strong style="color:var(--ink);">Lv.${l.lv} ${escapeHtml(l.title)}</strong>
+          <span style="color:var(--muted);">（${l.min} 堂）— ${escapeHtml(l.desc)}</span>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+// =========================================================
+// 11. 事件綁定、主題初始化與 Service Worker
+// =========================================================
+try {
+  const savedTheme = localStorage.getItem(THEME_KEY);
+  applyTheme(savedTheme === "dark" ? "dark" : "light");
+} catch {
+  applyTheme("light");
+}
+
+document.getElementById("btnToggleTheme").onclick = () => {
+  const current = document.documentElement.getAttribute("data-theme");
+  applyTheme(current === "dark" ? "light" : "dark");
+};
+
+document.querySelectorAll(".nav-item").forEach((btn) => {
+  btn.onclick = () => {
+    const tab = btn.dataset.tab;
+    document.querySelectorAll(".nav-item").forEach((x) => x.classList.toggle("active", x === btn));
+    document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === `page-${tab}`));
+    document.getElementById("searchBarWrap").style.display = (tab === "schedule" || tab === "teachers") ? "block" : "none";
+  };
+});
+
+const searchInput = document.getElementById("smartSearchInput");
+const clearBtn = document.getElementById("btnClearSearch");
+
+const debouncedSearchRender = debounce(() => {
+  renderScheduleList();
+  renderTeachers();
+}, 180);
+
+searchInput.addEventListener("input", () => {
+  state.searchQuery = searchInput.value;
+  clearBtn.classList.toggle("show", state.searchQuery.length > 0);
+  debouncedSearchRender();
+});
+
+clearBtn.onclick = () => {
+  searchInput.value = "";
+  state.searchQuery = "";
+  clearBtn.classList.remove("show");
+  renderScheduleList();
+  renderTeachers();
+};
+
+document.querySelectorAll(".quick-q").forEach((btn) => {
+  btn.onclick = () => {
+    searchInput.value = btn.dataset.q;
+    state.searchQuery = btn.dataset.q;
+    clearBtn.classList.add("show");
+    renderScheduleList();
+    renderTeachers();
+  };
+});
+
+document.getElementById("btnToggleMultiDate").onclick = () => {
+  state.multiDateMode = !state.multiDateMode;
+  state.allDatesMode = false;
+  if (!state.multiDateMode && state.selectedDates.length > 1) {
+    state.selectedDates = [state.selectedDates[0]];
+  }
+  saveState();
+  renderDateStrip();
+  renderScheduleList();
+  showToast(state.multiDateMode ? "已開啟多日複選，點選日期可複選" : "已切回單日模式");
+};
+
+document.getElementById("timeSlotRow").querySelectorAll(".chip").forEach((btn) => {
+  btn.onclick = () => {
+    state.timeSlot = btn.dataset.slot;
+    document.getElementById("timeSlotRow").querySelectorAll(".chip").forEach((x) => x.classList.toggle("active", x === btn));
+    renderScheduleList();
+  };
+});
+
+document.getElementById("btnToggleCourses").onclick = () => {
+  state.coursesExpanded = !state.coursesExpanded;
+  renderCourseButtons();
+};
+
+document.getElementById("btnClearCourses").onclick = () => {
+  state.selectedCourses = [];
+  saveState();
+  renderCourseButtons();
+  renderScheduleList();
+};
+
+document.getElementById("openBranchSheet").onclick = openBranchModal;
+document.getElementById("btnCloseBranchModal").onclick = () => document.getElementById("branchModal").classList.remove("open");
+document.getElementById("branchModal").onclick = (e) => { if (e.target.id === "branchModal") document.getElementById("branchModal").classList.remove("open"); };
+document.getElementById("btnResetBranches").onclick = () => { tempBranches.clear(); renderBranchModal(); };
+document.getElementById("btnConfirmBranches").onclick = () => {
+  state.selectedBranches = Array.from(tempBranches);
+  saveState();
+  renderQuickPresets();
+  renderBranchPreview();
+  renderScheduleList();
+  renderTeachers();
+  document.getElementById("branchModal").classList.remove("open");
+  showToast(`已套用 ${state.selectedBranches.length || "全台全部"} 間分店`);
+};
+
+document.getElementById("btnSavePreset").onclick = () => {
+  const input = document.getElementById("presetNameInput");
+  const name = input.value.trim();
+  const list = Array.from(tempBranches);
+  if (!name) { showToast("請先輸入群組名稱"); return; }
+  if (list.length === 0) { showToast("請先勾選至少 1 間分店"); return; }
+  const existingIdx = state.branchPresets.findIndex((p) => p.name === name);
+  if (existingIdx >= 0) {
+    state.branchPresets[existingIdx].branches = list;
+  } else {
+    state.branchPresets.push({ name, branches: list });
+  }
+  input.value = "";
+  saveState();
+  renderModalPresets();
+  renderQuickPresets();
+  showToast(`已收藏群組「${name}」（${list.length} 店）`);
+};
+
+document.getElementById("teacherFilterAll").onclick = () => {
+  teacherOnlyFav = false;
+  document.getElementById("teacherFilterAll").classList.add("active");
+  document.getElementById("teacherFilterFav").classList.remove("active");
+  renderTeachers();
+};
+document.getElementById("teacherFilterFav").onclick = () => {
+  teacherOnlyFav = true;
+  document.getElementById("teacherFilterFav").classList.add("active");
+  document.getElementById("teacherFilterAll").classList.remove("active");
+  renderTeachers();
+};
+
+document.getElementById("btnExportAllIcs").onclick = () => {
+  downloadICS(getValidSavedClasses(), "bluefrog-my-schedule.ics");
+};
+
+document.getElementById("btnSharePoster").onclick = () => {
+  generateSchedulePoster(getValidSavedClasses());
+};
+document.getElementById("btnClosePosterModal").onclick = () => document.getElementById("posterModal").classList.remove("open");
+document.getElementById("posterModal").onclick = (e) => { if (e.target.id === "posterModal") document.getElementById("posterModal").classList.remove("open"); };
+document.getElementById("btnDownloadPoster").onclick = () => {
+  if (!lastPosterDataUrl) return;
+  const a = document.createElement("a");
+  a.href = lastPosterDataUrl;
+  a.download = `bluefrog-schedule-${TODAY_ISO}.png`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  showToast("已下載課表 PNG 圖片");
+};
+document.getElementById("btnNativeSharePoster").onclick = async () => {
+  if (!lastPosterDataUrl) return;
+  try {
+    const res = await fetch(lastPosterDataUrl);
+    const blob = await res.blob();
+    const file = new File([blob], `bluefrog-schedule-${TODAY_ISO}.png`, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ title: "藍鑽蛙我的課表", files: [file] });
+    }
+  } catch {}
+};
+
+document.getElementById("frogMascot").onclick = () => {
+  const el = document.getElementById("frogMascot");
+  el.classList.add("hop");
+  setTimeout(() => el.classList.remove("hop"), 240);
+  document.getElementById("frogSpeech").textContent = FROG_QUOTES[Math.floor(Math.random() * FROG_QUOTES.length)];
+};
+
+document.getElementById("btnImportJson").onclick = () => document.getElementById("jsonFileInput").click();
+document.getElementById("jsonFileInput").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const raw = JSON.parse(reader.result);
+      if (!Array.isArray(raw) || raw.length === 0) throw new Error("格式錯誤");
+      const cleaned = sanitizeClassList(raw);
+      if (cleaned.length === 0) throw new Error("無有效課程資料");
+      ALL_CLASSES = cleaned;
+      try {
+        localStorage.setItem(CUSTOM_DATA_KEY, JSON.stringify(cleaned));
+      } catch {
+        showToast("課表檔案較大，已載入但重整後將不保留");
+      }
+      document.getElementById("dataSourceLabel").textContent = `自訂課表 · 共 ${cleaned.length} 堂`;
+      updateCustomDataBanner(true, cleaned.length);
+      afterDataReady();
+      showToast(`成功匯入 ${cleaned.length} 堂課表資料`);
+    } catch {
+      showToast("JSON 格式不正確，請確認為有效課表陣列");
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+});
+
+document.getElementById("btnRestoreDefaultData").onclick = () => {
+  try { localStorage.removeItem(CUSTOM_DATA_KEY); } catch {}
+  initData(true);
+  showToast("已還原預設課表資料");
+};
+
+document.getElementById("btnExportBackup").onclick = () => {
+  const payload = {
+    app: "BlueFrog Fit",
+    version: "3.1",
+    exported_at: new Date().toISOString(),
+    state: {
+      selectedBranches: state.selectedBranches,
+      branchPresets: state.branchPresets,
+      savedIds: state.savedIds,
+      completedRecords: state.completedRecords,
+      followedTeachers: state.followedTeachers
+    }
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `bluefrog-backup-${TODAY_ISO}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast("已匯出個人紀錄備份檔");
+};
+
+document.getElementById("btnImportBackup").onclick = () => document.getElementById("backupFileInput").click();
+document.getElementById("backupFileInput").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      const src = parsed?.state || parsed;
+      if (!src || typeof src !== "object") throw new Error("invalid");
+      if (Array.isArray(src.selectedBranches)) state.selectedBranches = src.selectedBranches;
+      if (Array.isArray(src.branchPresets)) state.branchPresets = src.branchPresets;
+      if (Array.isArray(src.savedIds)) state.savedIds = src.savedIds;
+      if (Array.isArray(src.completedRecords)) state.completedRecords = src.completedRecords;
+      if (Array.isArray(src.followedTeachers)) state.followedTeachers = src.followedTeachers;
+      saveState();
+      afterDataReady();
+      showToast("個人紀錄還原成功");
+    } catch {
+      showToast("備份檔格式不正確");
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+});
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  });
+}
+
+initData();
+</script>
+</body>
+</html>
