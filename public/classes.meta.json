@@ -1,12 +1,18 @@
 {
-  "updated_at": "2026-12-05T11:08:57+08:00",
+  "updated_at": "2026-12-06T01:48:58+08:00",
   "date_range": {
-    "from": "2026-12-05",
-    "to": "2026-12-11"
+    "from": "2026-12-06",
+    "to": "2026-12-12"
   },
-  "total_classes": 7342,
+  "total_classes": 7338,
   "branches_attempted": 111,
-  "branches_succeeded": 111,
-  "branches_failed": 0,
-  "errors": []
+  "branches_succeeded": 110,
+  "branches_failed": 1,
+  "errors": [
+    {
+      "branch": "桃園大有店",
+      "slug": "taoyuan-dayou",
+      "error": "HTTP 404"
+    }
+  ]
 }
