@@ -407,6 +407,11 @@
       background: var(--primary);
     }
     .class-card.is-booking::before { background: var(--gold); }
+    .class-card.is-ended { opacity: 0.56; }
+    .badge-ended {
+      background: var(--surface-alt); color: var(--muted);
+      border: 1px solid var(--border);
+    }
 
     .class-time {
       min-width: 68px;
@@ -844,6 +849,7 @@
 
     <div class="scroll-row" style="margin-bottom: 12px;" id="timeSlotRow">
       <button class="chip active" data-slot="all">全時段</button>
+      <button class="chip" data-slot="upcoming">尚未開課</button>
       <button class="chip" data-slot="morning">早課 12:00前</button>
       <button class="chip" data-slot="afternoon">午間 12:00–18:00</button>
       <button class="chip" data-slot="evening">晚課 18:00–21:00</button>
@@ -1064,13 +1070,21 @@ function getTaipeiTodayParts() {
     timeZone: "Asia/Taipei",
     year: "numeric",
     month: "2-digit",
-    day: "2-digit"
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false
   });
   const parts = Object.fromEntries(fmt.formatToParts(new Date()).map((p) => [p.type, p.value]));
+  const hour = Number(parts.hour) % 24;
+  const minute = Number(parts.minute);
   return {
     year: Number(parts.year),
     month: Number(parts.month),
     day: Number(parts.day),
+    hour,
+    minute,
+    nowMins: hour * 60 + minute,
     iso: `${parts.year}-${parts.month}-${parts.day}`
   };
 }
@@ -1106,8 +1120,8 @@ function getNext7TaipeiDays() {
   return days;
 }
 
-const TODAY_ISO = getTaipeiTodayParts().iso;
-const SEVEN_DAYS = getNext7TaipeiDays();
+let TODAY_ISO = getTaipeiTodayParts().iso;
+let SEVEN_DAYS = getNext7TaipeiDays();
 let AVAILABLE_DAYS = [...SEVEN_DAYS];
 
 function addMinutes(hhmm, mins) {
@@ -1356,11 +1370,10 @@ function loadState() {
     if (!raw) return structuredCloneSafe(defaultState);
     const parsed = JSON.parse(raw);
     const merged = { ...structuredCloneSafe(defaultState), ...parsed };
-    if (Array.isArray(parsed.selectedDates) && parsed.selectedDates.length > 0) {
-      merged.selectedDates = parsed.selectedDates;
-    } else if (typeof parsed.selectedDate === "string") {
-      merged.selectedDates = [parsed.selectedDate];
-    }
+    // 每次重新打開網頁都從今天（現在時間）開始，不還原先前停留在昨天的日期
+    merged.selectedDates = [TODAY_ISO];
+    merged.allDatesMode = false;
+    merged.multiDateMode = false;
     if (!Array.isArray(merged.branchPresets)) merged.branchPresets = structuredCloneSafe(defaultState.branchPresets);
     if (!Array.isArray(merged.selectedBranches)) merged.selectedBranches = ["新北三重店"];
     if (!Array.isArray(merged.selectedCourses)) merged.selectedCourses = [];
@@ -1379,9 +1392,6 @@ function saveState() {
       selectedBranches: state.selectedBranches,
       branchPresets: state.branchPresets,
       selectedCourses: state.selectedCourses,
-      selectedDates: state.selectedDates,
-      allDatesMode: state.allDatesMode,
-      multiDateMode: state.multiDateMode,
       savedIds: state.savedIds,
       completedRecords: state.completedRecords,
       followedTeachers: state.followedTeachers
@@ -1494,8 +1504,12 @@ function syncDerivedFromData() {
   )];
 
   const sortedDates = Array.from(dateSet).sort();
-  AVAILABLE_DAYS = sortedDates.length > 0
-    ? sortedDates.map((iso) => parseIsoDateInfo(iso, TODAY_ISO)).filter(Boolean)
+  // 只顯示今天（台灣時間）起算的日期，自動過濾昨天及過去日期；若整份資料皆為歷史日期才完整顯示
+  const upcomingDates = sortedDates.filter((iso) => iso >= TODAY_ISO);
+  const effectiveDates = upcomingDates.length > 0 ? upcomingDates : sortedDates;
+
+  AVAILABLE_DAYS = effectiveDates.length > 0
+    ? effectiveDates.map((iso) => parseIsoDateInfo(iso, TODAY_ISO)).filter(Boolean)
     : [...SEVEN_DAYS];
 
   const availIsoSet = new Set(AVAILABLE_DAYS.map((d) => d.iso));
@@ -1770,8 +1784,13 @@ function renderCourseButtons() {
   });
 }
 
-function matchTimeSlot(startTime, slot) {
+function matchTimeSlot(startTime, slot, dateIso, nowMins) {
   if (slot === "all") return true;
+  if (slot === "upcoming") {
+    if (dateIso > TODAY_ISO) return true;
+    if (dateIso < TODAY_ISO) return false;
+    return timeToMins(startTime) >= nowMins;
+  }
   const hour = parseInt(String(startTime || "0").split(":")[0], 10);
   if (slot === "morning") return hour < 12;
   if (slot === "afternoon") return hour >= 12 && hour < 18;
@@ -1781,16 +1800,18 @@ function matchTimeSlot(startTime, slot) {
 }
 
 function renderScheduleList() {
+  const nowParts = getTaipeiTodayParts();
   const smart = parseSmartQuery(state.searchQuery);
   const activeSlot = smart.slot || state.timeSlot;
+  const availIsoSet = new Set(AVAILABLE_DAYS.map((d) => d.iso));
   const activeDateSet = smart.date
     ? new Set([smart.date])
-    : (state.allDatesMode ? null : new Set(state.selectedDates));
+    : (state.allDatesMode ? availIsoSet : new Set(state.selectedDates));
   const showDateInCard = !smart.date && (state.allDatesMode || state.selectedDates.length > 1);
 
   const hints = [];
   if (smart.date) hints.push(`日期 ${smart.date.slice(5)}`);
-  if (smart.slot) hints.push({ morning: "早課", afternoon: "午間", evening: "晚課", night: "深夜" }[smart.slot]);
+  if (smart.slot) hints.push({ upcoming: "尚未開課", morning: "早課", afternoon: "午間", evening: "晚課", night: "深夜" }[smart.slot]);
   if (smart.onlySub) hints.push("僅看代課");
   if (smart.onlyBooking) hints.push("需預約");
   if (smart.onlyExclusive) hints.push("獨家課");
@@ -1803,7 +1824,7 @@ function renderScheduleList() {
     if (activeDateSet && !activeDateSet.has(c.date)) return false;
     if (branchSet && !branchSet.has(c.branch)) return false;
     if (courseSet && !courseSet.has(c.course_name)) return false;
-    if (!matchTimeSlot(c.start_time, activeSlot)) return false;
+    if (!matchTimeSlot(c.start_time, activeSlot, c.date, nowParts.nowMins)) return false;
     if (smart.onlySub && !c.is_sub) return false;
     if (smart.onlyBooking && !c.need_booking) return false;
     if (smart.onlyExclusive && !c.is_exclusive) return false;
@@ -1839,11 +1860,12 @@ function renderScheduleList() {
   const savedSet = new Set(state.savedIds);
   container.innerHTML = filtered.slice(0, cap).map((c) => {
     const saved = savedSet.has(c.id);
+    const isEnded = c.date === nowParts.iso && timeToMins(c.end_time) <= nowParts.nowMins;
     const dateBadge = showDateInCard
       ? `<div class="t-date">${escapeHtml(c.date.slice(5))} 週${WEEKDAYS[c.weekday] || ""}</div>`
       : "";
     return `
-      <div class="class-card ${c.need_booking ? "is-booking" : ""}">
+      <div class="class-card ${c.need_booking ? "is-booking" : ""} ${isEnded ? "is-ended" : ""}">
         <div class="class-time">
           ${dateBadge}
           <div class="t-start">${escapeHtml(c.start_time)}</div>
@@ -1852,6 +1874,7 @@ function renderScheduleList() {
         <div class="class-info">
           <div class="class-name">
             <span>${escapeHtml(c.course_name)}</span>
+            ${isEnded ? `<span class="badge badge-ended">已結束</span>` : ""}
             ${c.is_exclusive ? `<span class="badge badge-exclusive">獨家</span>` : ""}
             ${c.need_booking ? `<span class="badge badge-booking">預約</span>` : ""}
           </div>
@@ -2769,6 +2792,19 @@ if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("/sw.js").catch(() => {});
   });
 }
+
+// 若分頁停在背景跨過午夜，回到畫面時自動刷新成最新「今天」
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  const latestToday = getTaipeiTodayParts().iso;
+  if (latestToday !== TODAY_ISO) {
+    TODAY_ISO = latestToday;
+    SEVEN_DAYS = getNext7TaipeiDays();
+    state.selectedDates = [TODAY_ISO];
+    state.allDatesMode = false;
+    afterDataReady();
+  }
+});
 
 initData();
 </script>
