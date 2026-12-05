@@ -3,7 +3,7 @@
   "version": "3.0.0",
   "private": true,
   "type": "module",
-  "description": "藍鑽蛙課表 BlueFrog Fit v3 — 全台 World Gym 跨分店有氧課表搜尋與個人排課 PWA",
+  "description": "彩鑽蛙萵苣有氧 BlueFrog Fit — 全台 World Gym 跨分店有氧課表搜尋與個人排課 PWA",
   "engines": {
     "node": ">=18"
   },

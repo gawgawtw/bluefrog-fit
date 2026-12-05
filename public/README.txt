@@ -1,4 +1,4 @@
-藍鑽蛙課表 (BlueFrog Fit) v3.1 — Cloudflare Pages 部署包
+彩鑽蛙萵苣有氧 (BlueFrog Fit) v3.4 — Cloudflare Pages 部署包
 ========================================================
 
 【v3.1 專業視覺重塑與功能總覽】

@@ -46,7 +46,7 @@ jobs:
             import fs from "node:fs";
             const meta = JSON.parse(fs.readFileSync("public/classes.meta.json", "utf8"));
             const lines = [
-              "### 藍鑽蛙課表自動更新摘要",
+              "### 彩鑽蛙萵苣有氧課表自動更新摘要",
               `- **更新時間（台灣）**：${meta.updated_at}`,
               `- **日期區間**：${meta.date_range.from} ~ ${meta.date_range.to}`,
               `- **總課程堂數**：${meta.total_classes} 堂`,

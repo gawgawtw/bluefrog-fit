@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>藍鑽蛙課表 BlueFrog Fit｜全台跨分店有氧課表搜尋</title>
+  <title>彩鑽蛙萵苣有氧｜全台跨分店有氧課表搜尋</title>
   <meta name="description" content="全台 16 縣市 111 間 World Gym 跨分店有氧課表搜尋系統，支援常用分店群組、多日與全週篩選、衝堂轉場偵測、課表圖分享與行事曆匯出。" />
   <meta name="theme-color" content="#072b2b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="藍鑽蛙課" />
+  <meta name="apple-mobile-web-app-title" content="彩鑽蛙萵苣有氧" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
@@ -770,11 +770,11 @@
     <div class="topbar-row">
       <div class="brand">
         <div class="brand-avatar-ring">
-          <img src="/frog-avatar.jpg" alt="藍鑽蛙標誌" width="38" height="38" />
+          <img src="/frog-avatar.jpg" alt="彩鑽蛙標誌" width="38" height="38" />
         </div>
         <div class="brand-text">
           <div class="brand-title-row">
-            <h1>藍鑽蛙課表</h1>
+            <h1>彩鑽蛙萵苣有氧</h1>
             <span class="brand-tag">PRO</span>
           </div>
           <p id="dataSourceLabel">全台 16 縣市 111 店跨館有氧課表</p>
@@ -909,11 +909,11 @@
     <div id="myScheduleContainer" class="cards-grid"></div>
   </main>
 
-  <!-- PAGE 4: 藍鑽蛙夥伴 -->
+  <!-- PAGE 4: 彩鑽蛙夥伴 -->
   <main id="page-frog" class="page">
     <div class="frog-stage">
-      <div class="frog-speech" id="frogSpeech">點擊藍鑽金蛙，補充今天的彩虹有氧能量</div>
-      <div class="frog-portrait-frame lv-1" id="frogMascot" title="點擊藍鑽金蛙互動">
+      <div class="frog-speech" id="frogSpeech">點擊彩鑽金蛙，補充今天的彩虹有氧能量</div>
+      <div class="frog-portrait-frame lv-1" id="frogMascot" title="點擊彩鑽金蛙互動">
         <img src="/frog-stage.jpg" alt="六色彩虹鑽眼金蛙夥伴" width="190" height="190" />
         <span class="frog-lv-ribbon" id="frogLvRibbon">LV.1</span>
       </div>
@@ -957,7 +957,7 @@
 
     <section class="panel" style="font-size:12px;color:var(--muted);line-height:1.65;">
       <strong style="color:var(--ink);">關於本站與免責聲明</strong><br/>
-      藍鑽蛙課表（BlueFrog Fit）為非官方 World Gym 跨分店課表搜尋輔助工具，涵蓋全台 16 縣市 111 間免費團課分店。未串接線上 <code>classes.json</code> 時以預覽資料呈現，實際開課、預約名額與代課異動請一律以官方 App 及各分店公告為準。個人排課與完課紀錄皆僅儲存於您的裝置本機。
+      彩鑽蛙萵苣有氧（BlueFrog Fit）為非官方 World Gym 跨分店課表搜尋輔助工具，涵蓋全台 16 縣市 111 間免費團課分店。未串接線上 <code>classes.json</code> 時以預覽資料呈現，實際開課、預約名額與代課異動請一律以官方 App 及各分店公告為準。個人排課與完課紀錄皆僅儲存於您的裝置本機。
     </section>
   </main>
 
@@ -977,7 +977,7 @@
     </button>
     <button class="nav-item" data-tab="frog">
       <svg class="ic ic-lg" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-      <span>藍鑽蛙</span>
+      <span>彩鑽蛙</span>
     </button>
   </nav>
 </div>
@@ -1018,7 +1018,7 @@
       <button class="text-btn" id="btnClosePosterModal" style="font-size:14px;">關閉</button>
     </div>
     <div class="poster-preview-body">
-      <img id="posterImg" alt="藍鑽蛙我的課表分享圖" />
+      <img id="posterImg" alt="彩鑽蛙萵苣有氧課表分享圖" />
       <div class="poster-hint">手機可長按圖片存入相簿，或點擊下方分享／下載按鈕</div>
     </div>
     <div class="sheet-foot">
@@ -2288,7 +2288,7 @@ function downloadICS(classes, filename) {
       return `${dt.getUTCFullYear()}${pad2(dt.getUTCMonth() + 1)}${pad2(dt.getUTCDate())}T${pad2(dt.getUTCHours())}${pad2(dt.getUTCMinutes())}00`;
     };
     const safeUid = `${String(c.id).replace(/[^A-Za-z0-9._-]/g, "_")}@bluefrog-fit`;
-    const desc = `由藍鑽蛙課表匯出｜老師：${c.instructor}${c.is_sub ? "（代課）" : ""}${c.need_booking ? "｜需提前預約" : ""}`;
+    const desc = `由彩鑽蛙萵苣有氧匯出｜老師：${c.instructor}${c.is_sub ? "（代課）" : ""}${c.need_booking ? "｜需提前預約" : ""}`;
     lines.push(
       "BEGIN:VEVENT",
       `UID:${safeUid}`,
@@ -2393,7 +2393,7 @@ async function generateSchedulePoster(classes) {
 
   ctx.fillStyle = "#ffffff";
   ctx.font = "800 21px -apple-system, 'PingFang TC', 'Noto Sans TC', sans-serif";
-  ctx.fillText("藍鑽蛙我的課表", textStartX, 49);
+  ctx.fillText("彩鑽蛙萵苣有氧", textStartX, 49);
 
   ctx.fillStyle = "#fde68a";
   ctx.font = "700 12.5px -apple-system, 'PingFang TC', 'Noto Sans TC', sans-serif";
@@ -2467,7 +2467,7 @@ async function generateSchedulePoster(classes) {
 }
 
 // =========================================================
-// 10. 藍鑽蛙結晶養成（整合款式 1 完整山巔祥雲主視覺）
+// 10. 彩鑽蛙結晶養成（整合款式 1 完整山巔祥雲主視覺）
 // =========================================================
 function renderFrogPage() {
   const doneCount = state.completedRecords.length;
@@ -2671,7 +2671,7 @@ document.getElementById("btnNativeSharePoster").onclick = async () => {
     const blob = await res.blob();
     const file = new File([blob], `bluefrog-schedule-${TODAY_ISO}.png`, { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      await navigator.share({ title: "藍鑽蛙我的課表", files: [file] });
+      await navigator.share({ title: "彩鑽蛙萵苣有氧｜我的課表", files: [file] });
     }
   } catch {}
 };
