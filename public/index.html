@@ -680,6 +680,11 @@
       padding: 7px 10px; font-size: 16px; outline: none; background: var(--surface); color: var(--ink);
     }
     .preset-input::placeholder { font-size: 12.5px; color: var(--muted); }
+    .sheet-note {
+      padding: 7px 14px; font-size: 11.5px; font-weight: 600;
+      color: var(--muted); background: var(--surface-tint);
+      border-bottom: 1px solid var(--border); line-height: 1.4;
+    }
     .sheet-body { flex: 1; display: grid; grid-template-columns: 126px 1fr; overflow: hidden; }
     .county-col { background: var(--surface-alt); border-right: 1px solid var(--border); overflow-y: auto; }
     .county-item {
@@ -957,7 +962,7 @@
 
     <section class="panel" style="font-size:12px;color:var(--muted);line-height:1.65;">
       <strong style="color:var(--ink);">關於本站與免責聲明</strong><br/>
-      彩鑽蛙萵苣有氧（BlueFrog Fit）為非官方 World Gym 跨分店課表搜尋輔助工具，涵蓋全台 16 縣市 111 間免費團課分店。未串接線上 <code>classes.json</code> 時以預覽資料呈現，實際開課、預約名額與代課異動請一律以官方 App 及各分店公告為準。個人排課與完課紀錄皆僅儲存於您的裝置本機。
+      彩鑽蛙萵苣有氧（BlueFrog Fit）為非官方 World Gym 跨分店課表搜尋輔助工具，完整收錄全台 16 縣市 111 間提供免費有氧團課之分店（不含無免費團課教室之 Express 館與純付費小班據點，故分店數與官方總店數略有不同）。未串接線上 <code>classes.json</code> 時以預覽資料呈現，實際開課、預約名額與代課異動請一律以官方 App 及各分店公告為準。個人排課與完課紀錄皆僅儲存於您的裝置本機。
     </section>
   </main>
 
@@ -988,10 +993,11 @@
     <div class="sheet-head">
       <h3>
         <svg class="ic" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-        <span>全台縣市與分店（111 店）</span>
+        <span>全台免費團課分店（111 店）</span>
       </h3>
       <button class="text-btn" id="btnCloseBranchModal" style="font-size:14px;">關閉</button>
     </div>
+    <div class="sheet-note">僅收錄提供免費有氧團課的分店（已排除無免費團課教室之 Express 館與純付費小班據點）</div>
     <div class="sheet-presets-bar">
       <div class="preset-save-row">
         <input type="text" id="presetNameInput" class="preset-input" maxlength="16" placeholder="輸入群組名稱（如：平日下班圈）收藏目前勾選" />
