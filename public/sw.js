@@ -1,5 +1,5 @@
-const CACHE_NAME = "bluefrog-fit-shell-v3.5";
-const DATA_CACHE = "bluefrog-fit-data-v3.5";
+const CACHE_NAME = "bluefrog-fit-shell-v3.6";
+const DATA_CACHE = "bluefrog-fit-data-v3.6";
 const SHELL_ASSETS = [
   "/",
   "/index.html",

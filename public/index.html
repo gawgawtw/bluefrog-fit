@@ -886,10 +886,37 @@
 
   <!-- PAGE 2: 找老師 -->
   <main id="page-teachers" class="page">
-    <div class="scroll-row" style="margin-bottom: 12px;">
+    <button class="branch-trigger" id="openBranchSheetTeachers">
+      <div class="branch-trigger-left">
+        <span class="branch-trigger-title">
+          <svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>篩選分店（點擊切換縣市與分店）</span>
+        </span>
+        <span class="branch-trigger-sub" id="selectedBranchesPreviewTeachers">載入中...</span>
+      </div>
+      <span class="badge-count" id="selectedBranchCountTeachers">0 店</span>
+    </button>
+
+    <div class="date-controls">
+      <span class="date-controls-label">
+        <svg class="ic ic-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span id="teacherDateLabel">老師授課日期</span>
+      </span>
+    </div>
+    <div class="date-strip" id="teacherDateStrip"></div>
+
+    <div class="scroll-row" style="margin-bottom: 10px;">
       <button class="chip active" id="teacherFilterAll">全部老師</button>
       <button class="chip" id="teacherFilterFav">已關注老師</button>
+      <button class="chip active" id="teacherScopeBranch">僅看已選分店</button>
+      <button class="chip" id="teacherScopeAll">看全台分店</button>
     </div>
+
+    <div class="results-meta">
+      <span id="teacherResultSummary">共 <strong>0</strong> 位老師</span>
+      <span id="teacherSmartHint" style="color:var(--primary);font-weight:700;"></span>
+    </div>
+
     <div id="teacherListContainer" class="cards-grid two-col"></div>
   </main>
 
@@ -1423,6 +1450,8 @@ let ALL_CLASSES_MAP = new Map();
 let activeModalCounty = "新北市";
 let tempBranches = new Set(state.selectedBranches);
 let teacherOnlyFav = false;
+let teacherSelectedDate = "all";
+let teacherScopeBranch = true;
 let lastPosterDataUrl = "";
 
 function showToast(msg) {
@@ -1588,6 +1617,7 @@ function afterDataReady() {
   syncDerivedFromData();
   renderQuickPresets();
   renderDateStrip();
+  renderTeacherDateStrip();
   renderBranchPreview();
   renderCourseButtons();
   renderScheduleList();
@@ -1753,11 +1783,58 @@ function renderDateStrip() {
 
 function renderBranchPreview() {
   const count = state.selectedBranches.length;
-  document.getElementById("selectedBranchCount").textContent = count > 0 ? `${count} 店` : "全台";
+  const countText = count > 0 ? `${count} 店` : "全台";
   const preview = count === 0
     ? "全台 111 間分店"
     : state.selectedBranches.slice(0, 4).join("、") + (count > 4 ? ` 等 ${count} 店` : "");
+  document.getElementById("selectedBranchCount").textContent = countText;
   document.getElementById("selectedBranchesPreview").textContent = preview;
+  const tCount = document.getElementById("selectedBranchCountTeachers");
+  const tPrev = document.getElementById("selectedBranchesPreviewTeachers");
+  if (tCount) tCount.textContent = teacherScopeBranch ? countText : "全台";
+  if (tPrev) tPrev.textContent = teacherScopeBranch ? preview : "目前顯示全台 111 間分店（點上方可切換）";
+}
+
+function renderTeacherDateStrip() {
+  const el = document.getElementById("teacherDateStrip");
+  const labelEl = document.getElementById("teacherDateLabel");
+  if (!el) return;
+
+  const availIsoSet = new Set(AVAILABLE_DAYS.map((d) => d.iso));
+  if (teacherSelectedDate !== "all" && !availIsoSet.has(teacherSelectedDate)) {
+    teacherSelectedDate = "all";
+  }
+
+  if (labelEl) {
+    if (teacherSelectedDate === "all") {
+      labelEl.textContent = `老師授課日期（全部 ${AVAILABLE_DAYS.length} 天）`;
+    } else {
+      const info = AVAILABLE_DAYS.find((d) => d.iso === teacherSelectedDate);
+      labelEl.textContent = info ? `老師授課日期（${info.dom} ${info.label}）` : "老師授課日期";
+    }
+  }
+
+  const allBtn = `
+    <button class="date-btn all-days ${teacherSelectedDate === "all" ? "active" : ""}" data-tdate="all">
+      <div class="dow">全部</div>
+      <div class="dom">${AVAILABLE_DAYS.length}天</div>
+    </button>
+  `;
+  const dayBtns = AVAILABLE_DAYS.map((d) => `
+    <button class="date-btn ${teacherSelectedDate === d.iso ? "active" : ""}" data-tdate="${escapeHtml(d.iso)}">
+      <div class="dow">${escapeHtml(d.label)}</div>
+      <div class="dom">${escapeHtml(d.dom)}</div>
+    </button>
+  `).join("");
+
+  el.innerHTML = allBtn + dayBtns;
+  el.querySelectorAll("[data-tdate]").forEach((btn) => {
+    btn.onclick = () => {
+      teacherSelectedDate = btn.dataset.tdate;
+      renderTeacherDateStrip();
+      renderTeachers();
+    };
+  });
 }
 
 function renderCourseButtons() {
@@ -2046,10 +2123,30 @@ function renderBranchModal() {
 // =========================================================
 function renderTeachers() {
   const smart = parseSmartQuery(state.searchQuery);
+  const availIsoSet = new Set(AVAILABLE_DAYS.map((d) => d.iso));
+  const activeDate = smart.date || (teacherSelectedDate !== "all" ? teacherSelectedDate : null);
+  const activeBranchSet = (teacherScopeBranch && state.selectedBranches.length > 0)
+    ? new Set(state.selectedBranches)
+    : null;
+
+  const hints = [];
+  if (activeDate) hints.push(`日期 ${activeDate.slice(5)}`);
+  if (smart.slot) hints.push({ upcoming: "尚未開課", morning: "早課", afternoon: "午間", evening: "晚課", night: "深夜" }[smart.slot]);
+  if (activeBranchSet) hints.push(`限已選 ${activeBranchSet.size} 店`);
+  else hints.push("全台分店");
+  const hintEl = document.getElementById("teacherSmartHint");
+  if (hintEl) hintEl.textContent = hints.join(" · ");
+
   const map = new Map();
+  let matchedClassTotal = 0;
   ALL_CLASSES.forEach((c) => {
-    if (smart.date && c.date !== smart.date) return;
-    if (smart.slot && !matchTimeSlot(c.start_time, smart.slot)) return;
+    if (activeDate) {
+      if (c.date !== activeDate) return;
+    } else if (availIsoSet.size > 0 && !availIsoSet.has(c.date)) {
+      return;
+    }
+    if (activeBranchSet && !activeBranchSet.has(c.branch)) return;
+    if (smart.slot && !matchTimeSlot(c.start_time, smart.slot, c.date, getTaipeiTodayParts().nowMins)) return;
     if (smart.onlySub && !c.is_sub) return;
     if (smart.onlyBooking && !c.need_booking) return;
     if (smart.onlyExclusive && !c.is_exclusive) return;
@@ -2073,26 +2170,31 @@ function renderTeachers() {
     });
   }
   teachers.sort((a, b) => Number(b.followed) - Number(a.followed) || b.classes.length - a.classes.length);
+  matchedClassTotal = teachers.reduce((sum, t) => sum + t.classes.length, 0);
+
+  const summaryEl = document.getElementById("teacherResultSummary");
+  if (summaryEl) {
+    summaryEl.innerHTML = `共 <strong>${teachers.length}</strong> 位老師 · <strong>${matchedClassTotal}</strong> 堂課`;
+  }
 
   const container = document.getElementById("teacherListContainer");
   if (teachers.length === 0) {
     container.innerHTML = `
       <div class="empty-box" style="grid-column:1/-1;">
         <div class="empty-icon">${SVG_USER}</div>
-        <div style="font-weight:800;color:var(--ink);">找不到符合條件的老師</div>
+        <div style="font-weight:800;color:var(--ink);">這組分店／日期目前找不到符合條件的老師</div>
+        <div style="font-size:12px;margin-top:6px;">試著切換「全部日期」、「看全台分店」或多選幾間分店</div>
       </div>
     `;
     return;
   }
 
   const savedSet = new Set(state.savedIds);
-  const branchSet = state.selectedBranches.length > 0 ? new Set(state.selectedBranches) : null;
 
   container.innerHTML = teachers.map((t, idx) => {
-    const prefClasses = branchSet ? t.classes.filter((c) => branchSet.has(c.branch)) : t.classes;
-    const displayClasses = (prefClasses.length > 0 ? prefClasses : t.classes)
+    const displayClasses = [...t.classes]
       .sort((a, b) => a.date.localeCompare(b.date) || a.start_time.localeCompare(b.start_time))
-      .slice(0, 12);
+      .slice(0, 24);
 
     return `
       <div class="teacher-card">
@@ -2112,7 +2214,7 @@ function renderTeachers() {
             return `
               <div class="mini-row">
                 <div>
-                  <strong style="font-variant-numeric:tabular-nums;">${escapeHtml(c.date.slice(5))} ${escapeHtml(c.start_time)}–${escapeHtml(c.end_time)}</strong> · ${escapeHtml(c.course_name)}
+                  <strong style="font-variant-numeric:tabular-nums;">${escapeHtml(c.date.slice(5))} 週${WEEKDAYS[c.weekday] || ""} ${escapeHtml(c.start_time)}–${escapeHtml(c.end_time)}</strong> · ${escapeHtml(c.course_name)}
                   ${c.need_booking ? `<span class="badge badge-booking">預約</span>` : ""}
                   ${c.is_sub ? `<span class="badge badge-sub">代</span>` : ""}
                   <br/><span style="color:var(--muted);font-size:11.5px;">${escapeHtml(c.branch)} · ${escapeHtml(c.room)}</span>
@@ -2636,6 +2738,29 @@ document.getElementById("btnSavePreset").onclick = () => {
   renderModalPresets();
   renderQuickPresets();
   showToast(`已收藏群組「${name}」（${list.length} 店）`);
+};
+
+document.getElementById("openBranchSheetTeachers").onclick = () => {
+  teacherScopeBranch = true;
+  document.getElementById("teacherScopeBranch").classList.add("active");
+  document.getElementById("teacherScopeAll").classList.remove("active");
+  openBranchModal();
+};
+
+document.getElementById("teacherScopeBranch").onclick = () => {
+  teacherScopeBranch = true;
+  document.getElementById("teacherScopeBranch").classList.add("active");
+  document.getElementById("teacherScopeAll").classList.remove("active");
+  renderBranchPreview();
+  renderTeachers();
+};
+
+document.getElementById("teacherScopeAll").onclick = () => {
+  teacherScopeBranch = false;
+  document.getElementById("teacherScopeAll").classList.add("active");
+  document.getElementById("teacherScopeBranch").classList.remove("active");
+  renderBranchPreview();
+  renderTeachers();
 };
 
 document.getElementById("teacherFilterAll").onclick = () => {
