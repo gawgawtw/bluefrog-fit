@@ -886,12 +886,202 @@
       .btn-primary-full:hover { background: var(--primary-hover); }
     }
 
+    /* Welcome Splash Cover */
+    .welcome-cover {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(24px + var(--safe-top)) 22px calc(24px + var(--safe-bottom));
+      background: radial-gradient(circle at 50% 24%, #135752 0%, #072929 52%, #041516 100%);
+      color: #ffffff;
+      text-align: center;
+      overflow-y: auto;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      transition: opacity 0.36s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .welcome-cover::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0; right: 0; height: 4px;
+      background: var(--prism);
+      z-index: 202;
+    }
+    .welcome-cover::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 36px 36px;
+      pointer-events: none;
+    }
+    .welcome-cover.leaving {
+      opacity: 0;
+      transform: translateY(-20px) scale(1.02);
+      pointer-events: none;
+    }
+    .welcome-cover.hidden {
+      display: none;
+    }
+    .cover-inner {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .cover-art-ring {
+      width: clamp(168px, 42vw, 226px);
+      height: clamp(168px, 42vw, 226px);
+      border-radius: 36px;
+      padding: 5px;
+      background: var(--prism);
+      box-shadow: 0 20px 54px rgba(0, 0, 0, 0.55), 0 0 42px rgba(245, 158, 11, 0.25);
+      margin-bottom: 22px;
+      animation: coverFloat 4.2s ease-in-out infinite;
+    }
+    .cover-art-ring img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      border-radius: 31px;
+      display: block;
+    }
+    @keyframes coverFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .cover-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(253, 230, 138, 0.44);
+      color: #fde68a;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      margin-bottom: 12px;
+    }
+    .cover-title {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 7.5vw, 38px);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: #ffffff;
+      text-shadow: 0 6px 22px rgba(0, 0, 0, 0.42);
+    }
+    .cover-sub {
+      margin: 0 0 20px;
+      font-size: 14px;
+      font-weight: 600;
+      color: rgba(226, 240, 238, 0.88);
+      line-height: 1.5;
+    }
+    .cover-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .cover-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(45, 212, 191, 0.34);
+      color: #e2f5f2;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .cover-cta {
+      width: 100%;
+      max-width: 300px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 15px;
+      padding: 15px 24px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      color: #041516;
+      background: linear-gradient(135deg, #2dd4bf 0%, #14b8a6 55%, #fde047 130%);
+      box-shadow: 0 10px 28px rgba(20, 184, 166, 0.38);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .cover-cta:active { transform: scale(0.98); }
+    .cover-status {
+      margin-top: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(203, 227, 224, 0.78);
+      min-height: 18px;
+    }
+    .cover-skip-label {
+      margin-top: 18px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: rgba(203, 227, 224, 0.78);
+      cursor: pointer;
+      user-select: none;
+    }
+    .cover-skip-label input {
+      width: 15px; height: 15px;
+      accent-color: #14b8a6;
+      cursor: pointer;
+    }
+    @media (hover: hover) {
+      .cover-cta:hover { transform: translateY(-2px); box-shadow: 0 14px 32px rgba(20, 184, 166, 0.48); }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { transition: none !important; animation: none !important; }
     }
   </style>
 </head>
 <body>
+<!-- Welcome Splash Cover -->
+<div class="welcome-cover" id="welcomeCover" role="dialog" aria-modal="true" aria-labelledby="coverTitle">
+  <div class="cover-inner">
+    <div class="cover-art-ring">
+      <img src="/frog-stage.jpg" alt="彩鑽蛙萵苣有氧主視覺" width="220" height="220" />
+    </div>
+    <div class="cover-eyebrow">免費・免註冊・每日自動更新</div>
+    <h2 class="cover-title" id="coverTitle">彩鑽蛙萵苣有氧</h2>
+    <p class="cover-sub">全台 16 縣市 111 間免費團課分店即時搜尋</p>
+    <div class="cover-pills">
+      <span class="cover-pill">111 店跨館多選</span>
+      <span class="cover-pill">衝堂轉場偵測</span>
+      <span class="cover-pill">行事曆 &amp; 課表圖</span>
+    </div>
+    <button type="button" class="cover-cta" id="btnEnterApp">
+      <span>立即查詢課表</span>
+      <svg class="ic" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </button>
+    <div class="cover-status" id="coverDataStatus">正在載入全台最新課表...</div>
+    <label class="cover-skip-label">
+      <input type="checkbox" id="chkSkipCover" />
+      <span>下次進入直接略過封面</span>
+    </label>
+  </div>
+</div>
+
 <div class="app-shell">
   <header class="topbar">
     <div class="topbar-row">
@@ -1143,6 +1333,9 @@
     <section class="panel" style="font-size:12px;color:var(--muted);line-height:1.65;">
       <strong style="color:var(--ink);">關於本站與免責聲明</strong><br/>
       彩鑽蛙萵苣有氧（BlueFrog Fit）為非官方 World Gym 跨分店課表搜尋輔助工具，完整收錄全台 16 縣市 111 間提供免費有氧團課之分店（不含無免費團課教室之 Express 館與純付費小班據點，故分店數與官方總店數略有不同）。未串接線上 <code>classes.json</code> 時以預覽資料呈現，實際開課、預約名額與代課異動請一律以官方 App 及各分店公告為準。個人排課與完課紀錄皆僅儲存於您的裝置本機。
+      <div style="margin-top:10px;">
+        <button type="button" class="btn-sm" id="btnReplayCover">重新觀看進入封面</button>
+      </div>
     </section>
   </main>
 
@@ -1785,6 +1978,10 @@ function afterDataReady() {
   renderMySchedule();
   renderFrogPage();
   updateMyBadge();
+  const coverStatus = document.getElementById("coverDataStatus");
+  if (coverStatus && ALL_CLASSES.length > 0) {
+    coverStatus.textContent = `已就緒 · 同步 ${ALL_CLASSES.length.toLocaleString()} 堂最新課表`;
+  }
 }
 
 // =========================================================
@@ -3096,6 +3293,66 @@ document.addEventListener("visibilitychange", () => {
     afterDataReady();
   }
 });
+
+// 進入封面控制（每次新開啟顯示一次，支援「下次略過」與手動重看）
+(function initWelcomeCover() {
+  const COVER_SKIP_KEY = "bluefrog_skip_cover_v1";
+  const COVER_SESSION_KEY = "bluefrog_cover_seen_v1";
+  const cover = document.getElementById("welcomeCover");
+  const enterBtn = document.getElementById("btnEnterApp");
+  const skipChk = document.getElementById("chkSkipCover");
+  const replayBtn = document.getElementById("btnReplayCover");
+  if (!cover || !enterBtn) return;
+
+  let shouldSkip = false;
+  try {
+    const permSkip = localStorage.getItem(COVER_SKIP_KEY) === "1";
+    const sessSeen = sessionStorage.getItem(COVER_SESSION_KEY) === "1";
+    if (skipChk) skipChk.checked = permSkip;
+    shouldSkip = permSkip || sessSeen;
+  } catch {}
+
+  if (shouldSkip) {
+    cover.classList.add("hidden");
+  } else {
+    document.body.style.overflow = "hidden";
+  }
+
+  const closeCover = () => {
+    try {
+      sessionStorage.setItem(COVER_SESSION_KEY, "1");
+      if (skipChk) {
+        if (skipChk.checked) localStorage.setItem(COVER_SKIP_KEY, "1");
+        else localStorage.removeItem(COVER_SKIP_KEY);
+      }
+    } catch {}
+    cover.classList.add("leaving");
+    document.body.style.overflow = "";
+    setTimeout(() => {
+      cover.classList.add("hidden");
+      cover.classList.remove("leaving");
+    }, 360);
+  };
+
+  enterBtn.onclick = closeCover;
+  document.addEventListener("keydown", (e) => {
+    if (!cover.classList.contains("hidden") && (e.key === "Enter" || e.key === "Escape")) {
+      closeCover();
+    }
+  });
+
+  if (replayBtn) {
+    replayBtn.onclick = () => {
+      try {
+        localStorage.removeItem(COVER_SKIP_KEY);
+        sessionStorage.removeItem(COVER_SESSION_KEY);
+        if (skipChk) skipChk.checked = false;
+      } catch {}
+      cover.classList.remove("hidden", "leaving");
+      document.body.style.overflow = "hidden";
+    };
+  }
+})();
 
 initData();
 </script>
