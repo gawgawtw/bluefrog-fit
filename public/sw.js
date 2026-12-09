@@ -1,5 +1,5 @@
-const CACHE_NAME = "bluefrog-fit-shell-v3.6";
-const DATA_CACHE = "bluefrog-fit-data-v3.6";
+const CACHE_NAME = "bluefrog-fit-shell-v3.7";
+const DATA_CACHE = "bluefrog-fit-data-v3.7";
 const SHELL_ASSETS = [
   "/",
   "/index.html",
@@ -36,6 +36,10 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  if (url.pathname === "/robots.txt" || url.pathname === "/sitemap.xml" || url.pathname === "/llms.txt") {
+    return;
+  }
 
   // classes.json / meta 遵循瀏覽器 HTTP 快取與 Cloudflare ETag (304) 驗證，離線時退回 SW 快取
   if (url.pathname === "/classes.json" || url.pathname === "/classes.meta.json") {

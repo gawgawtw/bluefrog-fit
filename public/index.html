@@ -3,8 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>彩鑽蛙萵苣有氧｜全台跨分店有氧課表搜尋</title>
-  <meta name="description" content="全台 16 縣市 111 間 World Gym 跨分店有氧課表搜尋系統，支援常用分店群組、多日與全週篩選、衝堂轉場偵測、課表圖分享與行事曆匯出。" />
+  <title>彩鑽蛙萵苣有氧｜全台 111 店跨分店有氧課表即時搜尋</title>
+  <meta name="description" content="免費免註冊的全台 16 縣市 111 間 World Gym（萵苣）免費團課跨分店搜尋工具，每日自動更新課表，支援分店群組、多日與全週篩選、跨館找老師、衝堂轉場偵測、課表圖與行事曆匯出。" />
+  <meta name="keywords" content="World Gym 課表, 萵苣課表, World Gym 有氧課表, 跨分店課表, 團課查詢, BODYCOMBAT, BODYPUMP, GROOVE, 飛輪課表, 彩鑽蛙萵苣有氧" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://bluefrog-fit.gawgawsung.workers.dev/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="zh_TW" />
+  <meta property="og:site_name" content="彩鑽蛙萵苣有氧" />
+  <meta property="og:title" content="彩鑽蛙萵苣有氧｜全台 111 店跨分店有氧課表即時搜尋" />
+  <meta property="og:description" content="免費跨分店查詢全台 16 縣市 111 間免費團課分店，支援常用分店群組、跨館找老師、衝堂轉場偵測、行事曆與 PNG 課表分享圖，每日自動更新。" />
+  <meta property="og:url" content="https://bluefrog-fit.gawgawsung.workers.dev/" />
+  <meta property="og:image" content="https://bluefrog-fit.gawgawsung.workers.dev/og-cover.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="彩鑽蛙萵苣有氧 — 全台 16 縣市 111 間免費團課分店即時搜尋" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="彩鑽蛙萵苣有氧｜全台 111 店跨分店有氧課表即時搜尋" />
+  <meta name="twitter:description" content="免費跨分店查詢全台 111 間免費團課分店，每日自動同步課表，支援分店群組、找老師、衝堂轉場偵測與行事曆匯出。" />
+  <meta name="twitter:image" content="https://bluefrog-fit.gawgawsung.workers.dev/og-cover.jpg" />
   <meta name="theme-color" content="#072b2b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -13,6 +31,95 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="/icon-512.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://bluefrog-fit.gawgawsung.workers.dev/#website",
+        "url": "https://bluefrog-fit.gawgawsung.workers.dev/",
+        "name": "彩鑽蛙萵苣有氧",
+        "alternateName": ["BlueFrog Fit", "彩鑽蛙課表"],
+        "description": "免費、免註冊的全台灣 16 縣市 111 間 World Gym（萵苣）免費有氧團課跨分店即時搜尋與排課工具。",
+        "inLanguage": "zh-Hant-TW"
+      },
+      {
+        "@type": "WebApplication",
+        "@id": "https://bluefrog-fit.gawgawsung.workers.dev/#app",
+        "name": "彩鑽蛙萵苣有氧",
+        "url": "https://bluefrog-fit.gawgawsung.workers.dev/",
+        "image": "https://bluefrog-fit.gawgawsung.workers.dev/og-cover.jpg",
+        "applicationCategory": "HealthApplication",
+        "operatingSystem": "All",
+        "browserRequirements": "Requires JavaScript. Supports iOS Safari, Android Chrome, and desktop browsers.",
+        "isAccessibleForFree": true,
+        "inLanguage": "zh-Hant-TW",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "TWD"
+        },
+        "featureList": [
+          "全台 16 縣市 111 間免費團課分店跨館多選比對",
+          "常用分店群組收藏與一鍵切換",
+          "一句話智慧搜尋與尚未開課即時篩選",
+          "單日、多日複選與全週 7 天課表檢視",
+          "跨分店與指定日期查找老師與關注名單",
+          "同館衝堂偵測與跨館交通轉場提醒",
+          "一鍵匯出標準 .ics 行事曆與 PNG 課表分享圖",
+          "離線 PWA 與深色模式支援"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://bluefrog-fit.gawgawsung.workers.dev/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "如何一次查詢全台多間 World Gym（萵苣）分店的有氧課表？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "開啟彩鑽蛙萵苣有氧後，點擊「縣市與分店」即可跨縣市一次勾選多間常去分店並存成常用群組，接著直接依日期、時段、課程名稱或老師進行跨館即時搜尋。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "為什麼分店數顯示 111 家，而不是官網全部約 145 家？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "本工具專注收錄提供會員免費有氧團體課程的標準與 Sport 館點（共 111 間），已刻意排除約 36 間沒有免費團課教室的 Express 館與純 Studio X 付費小班據點，避免使用者勾選後查無課表。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "課表資料多久更新一次？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "系統每日於台灣時間 03:00 與 17:00 全自動同步未來 7 天課表；如遇開課前臨時停課或代課異動，仍請以 World Gym 官方 App 及各分店公告為準。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "需要下載 App 或註冊帳號嗎？手機怎麼像 App 一樣開啟？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "完全免費且免註冊。使用 iPhone Safari 點底部「分享 → 加入主畫面」，或 Android Chrome 點右上角選單「加到主畫面」，即可全螢幕秒開並支援離線瀏覽。若從 LINE 點開，建議先改用 Safari 或 Chrome 開啟。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "我的排課清單、常用群組與打卡紀錄會上傳到伺服器嗎？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "不會。所有個人排課、常用分店群組、關注老師與完課打卡紀錄均僅儲存於您自己裝置的瀏覽器本機，並提供一鍵匯出與還原 JSON 備份檔功能。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
   <style>
     :root {
       --bg: #f3f6f5;
@@ -615,6 +722,20 @@
     }
     .milestone-row.unlocked .milestone-dot { background: var(--gold); box-shadow: 0 0 0 3px var(--gold-soft); }
 
+    .faq-list { display: flex; flex-direction: column; gap: 6px; }
+    .faq-item {
+      border: 1px solid var(--border); border-radius: 10px;
+      background: var(--surface-alt); padding: 9px 11px;
+    }
+    .faq-item summary {
+      cursor: pointer; font-size: 12.5px; font-weight: 800; color: var(--ink);
+      list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after { content: "+"; color: var(--primary); font-weight: 900; font-size: 15px; }
+    .faq-item[open] summary::after { content: "−"; }
+    .faq-item p { margin: 7px 0 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
+
     /* Bottom Navigation */
     .bottom-nav {
       position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
@@ -987,6 +1108,37 @@
       </div>
     </section>
 
+    <section class="panel" aria-label="常見問題">
+      <div class="panel-header">
+        <div class="panel-title">
+          <svg class="ic ic-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>常見問題（FAQ）</span>
+        </div>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>如何一次查詢全台多間 World Gym（萵苣）分店的有氧課表？</summary>
+          <p>點擊「縣市與分店」即可跨縣市一次勾選多間常去分店並存成常用群組，接著直接依日期、時段、課程名稱或老師進行跨館即時搜尋。</p>
+        </details>
+        <details class="faq-item">
+          <summary>為什麼分店數顯示 111 家，而不是官網全部約 145 家？</summary>
+          <p>本工具專注收錄提供會員免費有氧團體課程的標準與 Sport 館點（共 111 間），已刻意排除約 36 間沒有免費團課教室的 Express 館與純 Studio X 付費小班據點，避免使用者勾選後查無課表。</p>
+        </details>
+        <details class="faq-item">
+          <summary>課表資料多久更新一次？</summary>
+          <p>系統每日於台灣時間 03:00 與 17:00 全自動同步未來 7 天課表；如遇開課前臨時停課或代課異動，仍請以 World Gym 官方 App 及各分店公告為準。</p>
+        </details>
+        <details class="faq-item">
+          <summary>需要下載 App 或註冊帳號嗎？手機怎麼像 App 一樣開啟？</summary>
+          <p>完全免費且免註冊。使用 iPhone Safari 點底部「分享 → 加入主畫面」，或 Android Chrome 點右上角選單「加到主畫面」，即可全螢幕秒開並支援離線瀏覽。若從 LINE 點開，建議先改用 Safari 或 Chrome 開啟。</p>
+        </details>
+        <details class="faq-item">
+          <summary>我的排課清單、常用群組與打卡紀錄會上傳到伺服器嗎？</summary>
+          <p>不會。所有個人排課、常用分店群組、關注老師與完課打卡紀錄均僅儲存於您自己裝置的瀏覽器本機，並提供一鍵匯出與還原 JSON 備份檔功能。</p>
+        </details>
+      </div>
+    </section>
+
     <section class="panel" style="font-size:12px;color:var(--muted);line-height:1.65;">
       <strong style="color:var(--ink);">關於本站與免責聲明</strong><br/>
       彩鑽蛙萵苣有氧（BlueFrog Fit）為非官方 World Gym 跨分店課表搜尋輔助工具，完整收錄全台 16 縣市 111 間提供免費有氧團課之分店（不含無免費團課教室之 Express 館與純付費小班據點，故分店數與官方總店數略有不同）。未串接線上 <code>classes.json</code> 時以預覽資料呈現，實際開課、預約名額與代課異動請一律以官方 App 及各分店公告為準。個人排課與完課紀錄皆僅儲存於您的裝置本機。
@@ -1062,6 +1214,13 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript>
+  <div style="max-width:680px;margin:24px auto;padding:20px;font-family:sans-serif;line-height:1.7;">
+    <h1>彩鑽蛙萵苣有氧｜全台 16 縣市 111 店跨分店有氧課表搜尋</h1>
+    <p>本工具提供免費、免註冊的全台灣 World Gym（萵苣）111 間免費團課分店跨館搜尋、常用分店群組、跨分店找老師、同館衝堂與跨館轉場偵測，以及行事曆與課表圖匯出。請開啟 JavaScript 以使用互動課表介面，或閱讀 <a href="/llms.txt">網站完整介紹（llms.txt）</a>。</p>
+  </div>
+</noscript>
 
 <script>
 // =========================================================

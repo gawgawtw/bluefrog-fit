@@ -319,6 +319,20 @@ async function main() {
   };
   fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2), "utf8");
 
+  // 同步更新同目錄 sitemap.xml 的 <lastmod> 日期（SEO 活躍信號）
+  const sitemapPath = path.join(path.dirname(opts.out), "sitemap.xml");
+  if (fs.existsSync(sitemapPath)) {
+    const rawXml = fs.readFileSync(sitemapPath, "utf8");
+    const updatedXml = rawXml.replace(
+      /(<loc>https:\/\/[^<]+\/<\/loc>\s*<lastmod>)\d{4}-\d{2}-\d{2}(<\/lastmod>)/,
+      `$1${startInfo.iso}$2`
+    );
+    if (updatedXml !== rawXml) {
+      fs.writeFileSync(sitemapPath, updatedXml, "utf8");
+      console.log(`已同步更新 ${sitemapPath} lastmod -> ${startInfo.iso}`);
+    }
+  }
+
   console.log(`\n完成！共輸出 ${results.length} 堂課至 ${opts.out}`);
   console.log(`摘要檔已寫入 ${metaPath}`);
 }

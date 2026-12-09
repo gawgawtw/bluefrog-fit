@@ -12,6 +12,8 @@
     "fetch:sanchong": "node scripts/fetch-classes.mjs --branches=new-taipei-sanchong --days=7",
     "validate:classes": "node scripts/validate-classes.mjs",
     "build:icons": "node scripts/generate-icons.mjs",
+    "build:llms": "node scripts/generate-llms.mjs",
+    "build:og": "node scripts/generate-og.mjs",
     "build:zip": "node scripts/build-zip.mjs"
   }
 }
